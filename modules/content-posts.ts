@@ -54,6 +54,7 @@ const postFrontmatterSchema = z
           "必须是字符串数组",
         )
         .optional(),
+      ai: z.boolean("必须是布尔值").optional(),
     },
     {
       error: (issue) =>

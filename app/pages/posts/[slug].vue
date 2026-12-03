@@ -11,6 +11,7 @@ import {
   useRoute,
   useSeoMeta,
 } from "#imports"
+import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostBackToTop from "~/components/posts/PostBackToTop.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
 import SiteBackLink from "~/components/site/SiteBackLink.vue"
@@ -129,7 +130,13 @@ useSeoMeta({
         >
           {{ article.title }}
         </h1>
-        <PostTagLinks :tags="articleTags" size="regular" class="mt-3" />
+        <div
+          v-if="article.ai || articleTags.length > 0"
+          class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2"
+        >
+          <PostAiBadge v-if="article.ai" />
+          <PostTagLinks :tags="articleTags" size="regular" />
+        </div>
       </header>
       <ContentRenderer
         :value="article"

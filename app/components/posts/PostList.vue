@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
+import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
 import { contentLinkColor } from "~/utils/content-link-color"
 
@@ -9,6 +10,7 @@ export interface PostListItem {
   title: string
   date: string
   tags?: string[]
+  ai?: boolean
 }
 
 const props = defineProps<{ posts: readonly PostListItem[] }>()
@@ -62,7 +64,13 @@ const postsGroupedByYear = computed(() => {
               {{ post.title }}
               <DoodleStroke shape="wave" class="post-list-title-underline" />
             </NuxtLink>
-            <PostTagLinks :tags="post.tags ?? []" class="mt-1" />
+            <div
+              v-if="post.ai || post.tags?.length"
+              class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5"
+            >
+              <PostAiBadge v-if="post.ai" />
+              <PostTagLinks :tags="post.tags ?? []" />
+            </div>
           </div>
           <time
             :datetime="post.date"

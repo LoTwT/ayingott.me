@@ -18,7 +18,7 @@ const tag = String(useRoute().params.tag)
 // Only the filtered posts end up in the prerendered page data.
 const { data: posts } = await useAsyncData(`tag:${tag}`, async () => {
   const allPosts = await queryCollection("posts")
-    .select("path", "title", "date", "tags")
+    .select("path", "title", "date", "tags", "ai")
     .order("date", "DESC")
     .all()
   return allPosts.filter((post) => post.tags?.includes(tag))
