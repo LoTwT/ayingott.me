@@ -10,6 +10,7 @@ export default defineContentConfig({
         date: z.string(),
         updated: z.string().optional(),
         tags: z.array(z.string()).default([]),
+        ai: z.boolean().optional(),
       }),
     }),
   },

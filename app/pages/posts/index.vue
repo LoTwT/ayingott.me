@@ -9,7 +9,7 @@ import { shareCardSeoMeta } from "~/utils/share-card-seo-meta"
 
 const { data: posts } = await useAsyncData("posts", () =>
   queryCollection("posts")
-    .select("path", "title", "date", "tags")
+    .select("path", "title", "date", "tags", "ai")
     .order("date", "DESC")
     .all(),
 )

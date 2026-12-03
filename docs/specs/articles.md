@@ -27,14 +27,15 @@ content/posts/<slug>/
 
 frontmatter 采用严格模式，出现未知字段即报错：
 
-| 字段          | 类型                | 说明                                                    |
-| ------------- | ------------------- | ------------------------------------------------------- |
-| `title`       | string              | 必填                                                    |
-| `description` | string              | 必填，用于列表、`<meta name="description">`、分享与 RSS |
-| `date`        | `YYYY-MM-DD` 字符串 | 必填，必须是真实存在的日期                              |
-| `updated`     | `YYYY-MM-DD` 字符串 | 可选，不早于 `date`                                     |
-| `tags`        | string[]            | 可选，每项匹配 slug 正则，如 `nuxt`、`css`              |
-| `image`       | 相对路径字符串      | 可选，文章目录内的 PNG 或 JPEG，只用于合成分享卡片      |
+| 字段          | 类型                | 说明                                                     |
+| ------------- | ------------------- | -------------------------------------------------------- |
+| `title`       | string              | 必填                                                     |
+| `description` | string              | 必填，用于列表、`<meta name="description">`、分享与 RSS  |
+| `date`        | `YYYY-MM-DD` 字符串 | 必填，必须是真实存在的日期                               |
+| `updated`     | `YYYY-MM-DD` 字符串 | 可选，不早于 `date`                                      |
+| `tags`        | string[]            | 可选，每项匹配 slug 正则，如 `nuxt`、`css`               |
+| `image`       | 相对路径字符串      | 可选，文章目录内的 PNG 或 JPEG，只用于合成分享卡片       |
+| `ai`          | boolean             | 可选，为 `true` 时在列表页与文章页标题旁显示 AI 写作标识 |
 
 日期始终按字符串处理，不经过 `Date`，避免构建环境的时区导致日期偏移。
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
+import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
 import { contentLinkColor } from "~/utils/content-link-color"
 
@@ -9,6 +10,7 @@ export interface PostListItem {
   title: string
   date: string
   tags?: string[]
+  ai?: boolean
 }
 
 const props = defineProps<{ posts: readonly PostListItem[] }>()
@@ -52,16 +54,19 @@ const postsGroupedByYear = computed(() => {
           :style="{ '--motion-order': post.motionOrder }"
         >
           <div class="min-w-0">
-            <NuxtLink
-              :to="post.path"
-              :style="{
-                '--content-link-color': contentLinkColor(`post:${post.path}`),
-              }"
-              class="post-list-title relative inline-block rounded-(--radius-control) text-lg text-(--text-primary) focus-ring"
-            >
-              {{ post.title }}
-              <DoodleStroke shape="wave" class="post-list-title-underline" />
-            </NuxtLink>
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <NuxtLink
+                :to="post.path"
+                :style="{
+                  '--content-link-color': contentLinkColor(`post:${post.path}`),
+                }"
+                class="post-list-title relative inline-block rounded-(--radius-control) text-lg text-(--text-primary) focus-ring"
+              >
+                {{ post.title }}
+                <DoodleStroke shape="wave" class="post-list-title-underline" />
+              </NuxtLink>
+              <PostAiBadge v-if="post.ai" class="self-center" />
+            </div>
             <PostTagLinks :tags="post.tags ?? []" class="mt-1" />
           </div>
           <time
