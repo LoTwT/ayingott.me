@@ -124,16 +124,19 @@ useSeoMeta({
             <time :datetime="article.updated">{{ article.updated }}</time>
           </template>
         </p>
-        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h1
-            ref="postTitle"
-            class="font-display text-3xl leading-tight font-medium sm:text-4xl"
-          >
-            {{ article.title }}
-          </h1>
+        <h1
+          ref="postTitle"
+          class="mt-2 font-display text-3xl leading-tight font-medium sm:text-4xl"
+        >
+          {{ article.title }}
+        </h1>
+        <div
+          v-if="article.ai || articleTags.length > 0"
+          class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2"
+        >
           <PostAiBadge v-if="article.ai" />
+          <PostTagLinks :tags="articleTags" size="regular" />
         </div>
-        <PostTagLinks :tags="articleTags" size="regular" class="mt-3" />
       </header>
       <ContentRenderer
         :value="article"

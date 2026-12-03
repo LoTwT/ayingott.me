@@ -54,20 +54,23 @@ const postsGroupedByYear = computed(() => {
           :style="{ '--motion-order': post.motionOrder }"
         >
           <div class="min-w-0">
-            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <NuxtLink
-                :to="post.path"
-                :style="{
-                  '--content-link-color': contentLinkColor(`post:${post.path}`),
-                }"
-                class="post-list-title relative inline-block rounded-(--radius-control) text-lg text-(--text-primary) focus-ring"
-              >
-                {{ post.title }}
-                <DoodleStroke shape="wave" class="post-list-title-underline" />
-              </NuxtLink>
-              <PostAiBadge v-if="post.ai" class="self-center" />
+            <NuxtLink
+              :to="post.path"
+              :style="{
+                '--content-link-color': contentLinkColor(`post:${post.path}`),
+              }"
+              class="post-list-title relative inline-block rounded-(--radius-control) text-lg text-(--text-primary) focus-ring"
+            >
+              {{ post.title }}
+              <DoodleStroke shape="wave" class="post-list-title-underline" />
+            </NuxtLink>
+            <div
+              v-if="post.ai || post.tags?.length"
+              class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5"
+            >
+              <PostAiBadge v-if="post.ai" />
+              <PostTagLinks :tags="post.tags ?? []" />
             </div>
-            <PostTagLinks :tags="post.tags ?? []" class="mt-1" />
           </div>
           <time
             :datetime="post.date"
