@@ -16,6 +16,7 @@ node_modules
 
 # Local design artifacts and acceptance tooling
 .ryugi/
+.artideck/
 
 # Logs
 logs
