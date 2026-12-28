@@ -55,6 +55,13 @@ export default defineNuxtConfig({
           innerHTML:
             'document.documentElement.dataset.themePreference = window.__NUXT_COLOR_MODE__?.preference || "system";',
         },
+        {
+          key: "backdrop-motion",
+          tagPosition: "bodyOpen",
+          // 在首帧绘制前同步已保存的背景动效偏好，避免按钮图标刷新时闪烁。
+          innerHTML:
+            'try { document.documentElement.dataset.backdropMotion = localStorage.getItem("ayingott-backdrop-motion") === "static" ? "static" : "animated"; } catch { document.documentElement.dataset.backdropMotion = "animated"; }',
+        },
       ],
     },
   },

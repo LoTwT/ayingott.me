@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BackdropMotionToggle from "~/components/backdrop/BackdropMotionToggle.vue"
 import SiteBackdrop from "~/components/backdrop/SiteBackdrop.vue"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import SiteFooter from "~/components/site/SiteFooter.vue"
@@ -23,8 +24,9 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
       <div class="site-header-navigation">
         <SiteNavigation />
       </div>
-      <!-- The icon ends 1.5rem (2.5rem from 640px) from the viewport edge; the 44px hit area extends evenly around it. -->
-      <div class="site-theme-control">
+      <!-- The rightmost icon ends 1.5rem (2.5rem from 640px) from the viewport edge; the 44px hit area extends evenly around it. -->
+      <div class="site-header-controls">
+        <BackdropMotionToggle />
         <ThemeSwitcher />
       </div>
     </header>
@@ -51,8 +53,19 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
   padding-inline-start: 1.5rem;
 }
 
-.site-theme-control {
+.site-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   margin-inline-end: 0.75rem;
+}
+
+/* Stack controls vertically on very narrow viewports under large text zoom so navigation stays unclipped. */
+@container (inline-size < 14em) {
+  .site-header-controls {
+    flex-direction: column;
+    gap: 0;
+  }
 }
 
 @media (min-width: 40rem) {
@@ -60,7 +73,7 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
     padding-inline-start: 2.5rem;
   }
 
-  .site-theme-control {
+  .site-header-controls {
     margin-inline-end: 1.75rem;
   }
 }

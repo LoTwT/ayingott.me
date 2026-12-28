@@ -65,7 +65,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-@container site-navigation (inline-size < 12em) {
+@container site-navigation (inline-size < 10.5em) {
   .navigation-links {
     column-gap: 0.5rem;
   }
