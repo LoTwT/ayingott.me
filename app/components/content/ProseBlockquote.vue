@@ -26,7 +26,7 @@ blockquote {
   width: 10px;
   height: 100%;
   stroke-width: 2.6;
-  color: var(--brutal-blue);
+  color: var(--doodle-blue);
 }
 
 .is-drawn > .quote-stroke {

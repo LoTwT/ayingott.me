@@ -101,7 +101,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
 }
 
 .project-preview {
-  --tape-color: var(--brutal-yellow);
+  --tape-color: var(--doodle-yellow);
   --tape-anchor: 4rem;
   --paper-hover-turn: 0.45deg;
   position: relative;
@@ -118,6 +118,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   position: absolute;
   inset: 0;
   border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-none);
   background: var(--project-card-background);
   /* Keep the item cue crisp, then soften the shadow as the card lifts. */
   box-shadow:
@@ -125,7 +126,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
       calc(3px * var(--paper-lift) * var(--paper-lift))
       color-mix(
         in srgb,
-        var(--brutal-shadow)
+        var(--paper-shadow)
           calc(100% - 40% * var(--paper-lift) * var(--paper-lift)),
         transparent
       ),
@@ -133,14 +134,14 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
       calc(6px + 14px * var(--paper-lift)) -4px
       color-mix(
         in srgb,
-        var(--brutal-shadow) calc(var(--paper-lift) * 20%),
+        var(--paper-shadow) calc(var(--paper-lift) * 20%),
         transparent
       );
   transform-origin: var(--tape-anchor) 0;
 }
 
 .project-list-item:nth-child(even) .project-preview {
-  --tape-color: var(--brutal-purple);
+  --tape-color: var(--doodle-purple);
   --tape-anchor: calc(100% - 4rem);
   --paper-hover-turn: -0.35deg;
   transform: rotate(0.5deg);
@@ -227,15 +228,17 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
 .project-category {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.75rem;
   margin-bottom: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .project-number {
   position: relative;
   isolation: isolate;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .project-number::before {

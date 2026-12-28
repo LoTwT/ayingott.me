@@ -237,12 +237,12 @@ html[data-theme-preference="dark"] .theme-icon[data-theme-icon="dark"] {
   width: calc(100% + 16px);
   height: calc(100% + 16px);
   stroke-width: 1.8;
-  color: var(--brutal-orange);
+  color: var(--doodle-orange);
   animation: theme-celebration 1100ms ease-out both;
 }
 
 .theme-celebration[data-theme="dark"] {
-  color: var(--brutal-yellow);
+  color: var(--doodle-yellow);
 }
 
 .theme-celebration :deep(path) {

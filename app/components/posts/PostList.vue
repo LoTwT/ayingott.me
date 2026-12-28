@@ -42,7 +42,7 @@ const postsGroupedByYear = computed(() => {
     >
       <h2
         :id="`posts-${group.year}`"
-        class="font-mono text-sm text-(--text-muted)"
+        class="font-mono text-sm text-(--text-muted) tabular-nums"
       >
         {{ group.year }}
       </h2>
@@ -59,14 +59,14 @@ const postsGroupedByYear = computed(() => {
               :style="{
                 '--content-link-color': contentLinkColor(`post:${post.path}`),
               }"
-              class="post-list-title relative inline-block rounded-(--radius-control) text-lg text-(--text-primary) focus-ring"
+              class="post-list-title relative inline-block rounded-(--radius-control) text-lg font-medium text-balance text-(--text-primary) focus-ring"
             >
               {{ post.title }}
               <DoodleStroke shape="wave" class="post-list-title-underline" />
             </NuxtLink>
             <div
               v-if="post.ai || post.tags?.length"
-              class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5"
+              class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2"
             >
               <PostAiBadge v-if="post.ai" />
               <PostTagLinks :tags="post.tags ?? []" />
@@ -74,7 +74,7 @@ const postsGroupedByYear = computed(() => {
           </div>
           <time
             :datetime="post.date"
-            class="shrink-0 font-mono text-sm text-(--text-muted)"
+            class="shrink-0 font-mono text-sm text-(--text-muted) tabular-nums"
           >
             {{ post.date.slice(5) }}
           </time>

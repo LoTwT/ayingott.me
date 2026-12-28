@@ -268,12 +268,12 @@ onBeforeUnmount(() => cleanup())
   height: calc(var(--spot-radius) * 2);
   background: linear-gradient(
       125deg,
-      var(--brutal-yellow),
-      var(--brutal-orange) 22%,
-      var(--brutal-pink) 40%,
-      var(--brutal-purple) 58%,
-      var(--brutal-blue) 76%,
-      var(--brutal-green)
+      var(--doodle-yellow),
+      var(--doodle-orange) 22%,
+      var(--doodle-pink) 40%,
+      var(--doodle-purple) 58%,
+      var(--doodle-blue) 76%,
+      var(--doodle-green)
     )
     0 0 / 100vw 100vh no-repeat;
   mask-image:

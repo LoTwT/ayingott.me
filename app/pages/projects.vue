@@ -78,8 +78,8 @@ useSeoMeta({
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 3.5rem;
-  font-size: 0.9375rem;
+  margin-top: 4rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 

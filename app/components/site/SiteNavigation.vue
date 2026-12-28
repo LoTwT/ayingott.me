@@ -75,7 +75,7 @@ onMounted(() => {
   width: calc(100% + 8px);
   height: 9px;
   stroke-width: 2.2;
-  color: var(--brutal-orange);
+  color: var(--doodle-orange);
 }
 
 /* Hovering another section previews about half of its stroke. */

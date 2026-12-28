@@ -112,25 +112,26 @@ Header 使用两个网格列为导航与主题按钮保留空间。导航左缘�
 @import "tailwindcss";
 @import "@ayingott/theme/fonts.css";
 @import "@ayingott/theme";
-@import "@ayingott/theme/brutal.css";
+@import "./site-palette.css";
+@import "./font-fallbacks.css";
 ```
 
-颜色直接使用主题语义变量，如 `--surface-canvas`、`--text-primary`、`--text-secondary`、`--text-muted` 和 `--focus-ring-color`。字体使用 `font-display`、`font-sans`、`font-mono` 等角色，字体文件交给 Vite 构建输出。不手动复制主题或完整字体文件，不引入 `--ayingott-*` 兼容变量。
+`@ayingott/theme` 0.7.0 将所有运行时语义变量声明在 `@layer theme` 中。站点通过 [site-palette.css](../app/assets/site-palette.css) 在 `@layer base` 内成对重设 `:root` 与 `.dark` 的语义颜色变量，保留既定的暖米纸/暖炭墨配色，并定义站点自有的手作涂鸦色变量（`--doodle-*` 与 `--paper-shadow`）；同时通过 [font-fallbacks.css](../app/assets/font-fallbacks.css) 声明度量校准后的本地回退字体（`Bricolage Grotesque Fallback`、`Literata Fallback`、`LXGW WenKai Fallback`）以减轻字体切换时的 FOUT/CLS；圆角（`--radius-*`）、间距、阴影（`--shadow-card` / `--shadow-panel`）、动效与阅读排版令牌（含 `--reading-code-font-size`、`scrollbar-thin`）直接沿用主题包 0.7.0。颜色直接使用主题语义变量，如 `--surface-canvas`、`--text-primary`、`--text-secondary`、`--text-muted` 和 `--focus-ring-color`。字体使用 `font-display`、`font-sans`、`font-mono` 等角色，字体文件交给 Vite 构建输出。不手动复制主题或完整字体文件，不引入 `--ayingott-*` 兼容变量。
 
-非导航内容入口的三色笔划由 [content-link-color.ts](../app/utils/content-link-color.ts) 按稳定内容键以 FNV-1a 分配，返回 CSS 色槽变量，SSR 和客户端共用；列表顺序不参与计算。`main.css` 定义色槽的明暗取值，珊瑚橙复用主题变量。PostList、ProjectList 与作品页收尾的波浪线始终持有入口配色，hover / focus-visible只控制绘制和擦回，不改变文字层级；idle线条隐藏。首页HomeLinks图标保持中性色，圆环独立使用内容三色槽并同色绘制/擦回；SiteBackLink的可选decorated样式只为404增加彩色波浪线，文字与箭头保持中性。线形、色板与状态规则由[设计方向](specs/design.md#内容入口配色)维护；导航使用独立的原 `underline` 和状态规则。
+非导航内容入口的三色笔划由 [content-link-color.ts](../app/utils/content-link-color.ts) 按稳定内容键以 FNV-1a 分配，返回 CSS 色槽变量，SSR 和客户端共用；列表顺序不参与计算。[site-palette.css](../app/assets/site-palette.css) 定义色槽的明暗取值，珊瑚橙复用 `--doodle-orange`。PostList、ProjectList 与作品页收尾的波浪线始终持有入口配色，hover / focus-visible只控制绘制和擦回，不改变文字层级；idle线条隐藏。首页HomeLinks图标保持中性色，圆环独立使用内容三色槽并同色绘制/擦回；SiteBackLink的可选decorated样式只为404增加彩色波浪线，文字与箭头保持中性。线形、色板与状态规则由[设计方向](specs/design.md#内容入口配色)维护；导航使用独立的原 `underline` 和状态规则。
 
-生产构建通过 Nuxt 自动加载的 [字体子集模块](../modules/theme-font-subsets.ts)，为主题包中的 LXGW WenKai 400、500 字重生成两组 WOFF2 子集，`unicode-range` 互不重叠：
+生产构建通过 Nuxt 自动加载的 [字体子集模块](../modules/theme-font-subsets.ts)，为主题包中的 LXGW WenKai 400、500 字重生成两组 WOFF2 子集，`unicode-range` 互不重叠（`@font-face` 使用与主题包 0.7.0 一致的 `"LXGW WenKai Opt-In"` 别名）：
 
 - 站点子集：从 `app/` 中的 Vue、TypeScript 和 JSON 源码提取汉字与中文标点，作为全局样式加载。源码中的注释也会被收录，不需要额外维护字表。
 - 内容子集：从 `content/posts/*/index.md` 提取，减去站点子集已有的字，只由文章页、列表页与标签页引入。收录范围与预算见 [文章发布](specs/articles.md#字体)。
 
 构建日志会输出每组子集的字数与体积，内容子集超出预算时给出警告。子集仅生成在 Nuxt 构建目录中，由 Vite 输出带内容哈希的资源，不提交字体副本。西文字体、原始字形与字重保持不变。
 
-子集的 `@font-face` 在原字体声明之后加载，通过 `unicode-range` 覆盖已收录字符；其他字符仍使用主题包的完整字库，因此完整字体仍会出现在构建产物中。开发服务沿用原字库，字体加载体积应通过 `pnpm build` 后的静态预览检查。生成时保留字体版权与许可元数据，主题包的完整第三方许可同步输出到 `/font-licenses/THIRD_PARTY_NOTICES.txt`。主题包升级后需确认字体路径、字重与许可仍适用；分享卡片的 [渲染模块](../modules/share-cards/render-share-card.ts) 也直接引用主题包中的字体文件名。
+子集的 `@font-face` 在原字体声明之后加载，通过 `unicode-range` 覆盖已收录字符；其他字符仍使用主题包的完整字库，因此完整字体仍会出现在构建产物中。开发服务沿用原字库，字体加载体积应通过 `pnpm build` 后的静态预览检查。生成时保留字体版权与许可元数据，主题包的完整第三方许可同步输出到 `/font-licenses/THIRD_PARTY_NOTICES.txt`。主题包升级后需确认字体路径、字体家族别名、字重与许可仍适用；分享卡片的 [渲染模块](../modules/share-cards/render-share-card.ts) 也直接引用主题包中的字体文件名。
 
-视觉风格默认使用 `brutal`，由 [nuxt.config.ts](../nuxt.config.ts) 在 `<html>` 上设置 `brutal` 类。明暗模式默认跟随系统，系统偏好变化时同步更新；用户手动选择浅色或深色后保存偏好，重新选择“跟随系统”即可恢复自动切换。
+明暗模式默认跟随系统，系统偏好变化时同步更新；用户手动选择浅色或深色后保存偏好，重新选择“跟随系统”即可恢复自动切换。
 
-主题模块通过 `useColorMode()` 管理跟随系统、浅色和深色偏好。主题按钮的三个图标均预渲染到 HTML，由 `<html>` 上的 `data-theme-preference` 选择显示。配置中的 `bodyOpen` 内联脚本在 color-mode 的 head 脚本之后、页面内容之前运行，复用 `window.__NUXT_COLOR_MODE__.preference` 初始化该属性，不重复读取存储；组件在 `colorMode.unknown` 结束后同步后续偏好变化，避免接管前用服务端默认值覆盖已保存的偏好。按钮在客户端确定状态后启用，无需替换图标占位。保持 `classSuffix: ""`，使深色模式在同一 `<html>` 上同时保留 `brutal` 和 `dark` 类，与主题包和 Tailwind 的 dark variant 一致。
+主题模块通过 `useColorMode()` 管理跟随系统、浅色和深色偏好。主题按钮的三个图标均预渲染到 HTML，由 `<html>` 上的 `data-theme-preference` 选择显示。配置中的 `bodyOpen` 内联脚本在 color-mode 的 head 脚本之后、页面内容之前运行，复用 `window.__NUXT_COLOR_MODE__.preference` 初始化该属性，不重复读取存储；组件在 `colorMode.unknown` 结束后同步后续偏好变化，避免接管前用服务端默认值覆盖已保存的偏好。按钮在客户端确定状态后启用，无需替换图标占位。保持 `classSuffix: ""`，使深色模式在 `<html>` 上使用 `dark` 类，与主题包和 Tailwind 的 dark variant 一致。
 
 图标使用 Lucide 的官方 Vue 包 `@lucide/vue`，在使用处具名导入所需图标组件，随应用构建输出 SVG。图标颜色继承主题语义颜色；图标按钮提供可访问名称，装饰性 SVG 使用 `aria-hidden="true"`。主题按钮的行为约定见 [设计方向](specs/design.md)。
 
@@ -160,4 +161,4 @@ GitHub 品牌标识使用 [Primer Octicons 的 mark-github](https://github.com/p
 | [social-card.svg](../app/assets/identity/social-card.svg) | 站点分享卡片的矢量源文件                      |
 | [og-image.png](../public/og-image.png)                    | 1200 × 630px 的站点分享图片，首页使用         |
 
-Favicon 使用 Oleo Script 的字形轮廓，站点分享卡片使用 `@ayingott/theme` 0.3.0 中的 Bricolage Grotesque 与 LXGW WenKai 字形轮廓；配色取自该版本的 `brutal` 主题。SVG 和 PNG 均可独立显示，无需额外字体请求。SVG 是素材维护来源，修改后按表中尺寸重新导出 PNG；主题字体或配色更新时需同步检查这组静态素材。导出工具临时使用，不新增应用依赖或构建脚本。
+Favicon 使用 Oleo Script 的字形轮廓，站点分享卡片使用 `@ayingott/theme` 中的 Bricolage Grotesque 与 LXGW WenKai 字形轮廓；配色与站点配色覆写层 [site-palette.css](../app/assets/site-palette.css) 保持一致。SVG 和 PNG 均可独立显示，无需额外字体请求。SVG 是素材维护来源，修改后按表中尺寸重新导出 PNG；主题字体或站点配色更新时需同步检查这组静态素材。导出工具临时使用，不新增应用依赖或构建脚本。

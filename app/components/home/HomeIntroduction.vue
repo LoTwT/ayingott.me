@@ -48,7 +48,7 @@ onBeforeUnmount(() =>
           <DoodleStroke shape="sparkle" class="introduction-name-sparkle" />
         </span>
       </h1>
-      <HomeLinks class="mt-1.5" />
+      <HomeLinks class="mt-2" />
     </div>
   </section>
 </template>
@@ -82,7 +82,7 @@ onBeforeUnmount(() =>
   z-index: -1;
   width: calc(100% + 0.24em);
   height: 0.6em;
-  stroke: var(--brutal-yellow);
+  stroke: var(--doodle-yellow);
   stroke-width: 11;
   opacity: 0.85;
   mix-blend-mode: multiply;
@@ -96,7 +96,7 @@ onBeforeUnmount(() =>
   height: 0.42em;
   transform-origin: 0 100%;
   stroke-width: 2.2;
-  color: var(--brutal-pink);
+  color: var(--doodle-pink);
 }
 
 /* Limited inline room moves only the flourish above the name, with room to twinkle. */

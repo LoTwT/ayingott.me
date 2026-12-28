@@ -16,7 +16,7 @@ defineProps<{
     :external="external"
     :prefetch="external ? false : undefined"
     :class="{ 'back-link--decorated': decorated }"
-    class="back-link inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-control) text-(--text-muted) no-underline focus-ring hover:text-(--text-secondary)"
+    class="back-link inline-flex min-h-11 items-center gap-2 rounded-(--radius-control) text-(--text-muted) no-underline focus-ring hover:text-(--text-secondary)"
   >
     <ArrowLeft
       class="back-link-arrow size-4"

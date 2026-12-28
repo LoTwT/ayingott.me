@@ -68,7 +68,7 @@ export default defineNuxtModule({
           logger.info(sizeDescription)
         }
         faces.push(`@font-face {
-  font-family: "LXGW WenKai";
+  font-family: "LXGW WenKai Opt-In";
   font-style: normal;
   font-weight: ${weight};
   font-display: swap;

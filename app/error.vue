@@ -25,7 +25,7 @@ useSeoMeta({
       class="mb-24 flex flex-1 items-center py-20 focus:outline-none"
     >
       <div>
-        <p class="font-mono text-sm text-(--text-muted)">
+        <p class="font-mono text-sm text-(--text-muted) tabular-nums">
           {{ error.status }}
         </p>
         <h1

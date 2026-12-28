@@ -9,13 +9,13 @@ withDefaults(
   <ul
     v-if="tags.length > 0"
     aria-label="标签"
-    class="flex flex-wrap gap-x-3 font-mono"
+    class="flex flex-wrap gap-x-4 gap-y-2 font-mono"
     :class="size === 'small' ? 'text-xs' : 'text-sm'"
   >
     <li v-for="tag in tags" :key="tag" class="post-tag-item">
       <NuxtLink
         :to="`/tags/${tag}`"
-        class="post-tag-link rounded-(--radius-control) text-(--text-muted) focus-ring hover:text-(--text-secondary)"
+        class="post-tag-link rounded-none text-(--text-muted) focus-ring hover:text-(--text-secondary)"
       >
         <span class="post-tag-sticker">#{{ tag }}</span>
       </NuxtLink>
@@ -29,27 +29,27 @@ withDefaults(
    sticker tilts and lifts: the link keeps its place as the hover area, otherwise a
    pointer at the edge would fall off the moving tag and make it flicker. */
 .post-tag-link {
-  --sticker-color: var(--brutal-yellow);
+  --sticker-color: var(--doodle-yellow);
   --sticker-tilt: -3deg;
-  --sticker-edge: 0 0 0 1.5px var(--brutal-sticker-ink);
-  --sticker-shadow: 2px 2px 0 1.5px var(--brutal-sticker-ink);
+  --sticker-edge: 0 0 0 1.5px var(--doodle-ink);
+  --sticker-shadow: 2px 2px 0 1.5px var(--doodle-ink);
   display: inline-block;
-  margin: -1px -6px;
+  margin: -2px -8px;
 }
 
 .post-tag-sticker {
   display: block;
-  padding: 1px 6px;
+  padding: 2px 8px;
   border-radius: inherit;
 }
 
 .post-tag-item:nth-child(3n + 2) .post-tag-link {
-  --sticker-color: var(--brutal-pink);
+  --sticker-color: var(--doodle-pink);
   --sticker-tilt: 2.5deg;
 }
 
 .post-tag-item:nth-child(3n) .post-tag-link {
-  --sticker-color: var(--brutal-purple);
+  --sticker-color: var(--doodle-purple);
   --sticker-tilt: -1.5deg;
 }
 
@@ -59,7 +59,7 @@ html.dark .post-tag-link {
 }
 
 .post-tag-link:hover .post-tag-sticker {
-  color: var(--brutal-sticker-ink);
+  color: var(--doodle-ink);
   background-color: var(--sticker-color);
   box-shadow: var(--sticker-edge), var(--sticker-shadow);
   rotate: var(--sticker-tilt);

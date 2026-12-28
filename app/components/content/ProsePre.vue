@@ -14,7 +14,7 @@ defineProps<{
 
 <template>
   <PostMermaidDiagram v-if="language === 'mermaid'" :source="code ?? ''" />
-  <pre v-else :class="$props.class"><slot /></pre>
+  <pre v-else class="scrollbar-thin" :class="$props.class"><slot /></pre>
 </template>
 
 <style>
