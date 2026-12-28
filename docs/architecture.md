@@ -30,42 +30,44 @@ Cloudflare 的构建配置与发布步骤见 [发布说明](release.md)。
 
 根组件与页面负责组合内容，公共框架和主题偏好各自独立。
 
-| 文件                                                                   | 职责                                                                                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [app/app.vue](../app/app.vue)                                          | 组合站点框架与当前路由页面                                                                                    |
-| [SiteFrame.vue](../app/components/site/SiteFrame.vue)                  | Header 中的站点导航与主题按钮、跳到正文入口、背景层、内容栏与页脚组合；默认插槽承载页面                       |
-| [SiteBackdrop.vue](../app/components/backdrop/SiteBackdrop.vue)        | 背景层与前景层：蜡笔墙纸位于页面下方，可点击的蛋蛋位于页面上方                                                |
-| [CrayonWallpaper.vue](../app/components/backdrop/CrayonWallpaper.vue)  | 铅笔涂鸦墙纸的漂移、跟随指针的蜡笔上色区域及其游走、滑回与静置                                                |
-| [wallpaper-tile.ts](../app/components/backdrop/wallpaper-tile.ts)      | 随机生成墙纸图块：撒点、松弛、发牌与跨边缘补画，输出 SVG data URL                                             |
-| [backdrop-shapes.ts](../app/components/backdrop/backdrop-shapes.ts)    | 墙纸用到的十一种手绘图形路径                                                                                  |
-| [DoodleBuddy.vue](../app/components/backdrop/DoodleBuddy.vue)          | 右下角的定格小人“蛋蛋”：探头、眨眼、挥手，点击时跳起并说话                                                    |
-| [SiteNavigation.vue](../app/components/site/SiteNavigation.vue)        | “首页”“文章”“作品”导航与当前栏目判断                                                                          |
-| [SiteFooter.vue](../app/components/site/SiteFooter.vue)                | 页脚文案与呈现，年份读取构建时写入的 `runtimeConfig`                                                          |
-| [SiteBackLink.vue](../app/components/site/SiteBackLink.vue)            | 中性文字/箭头的辅助返回链接；404以可选decorated样式增加珊瑚橙波浪线，文章及其他错误保持默认；整页跳转时不预取 |
-| [ThemeSwitcher.vue](../app/components/theme/ThemeSwitcher.vue)         | 主题偏好选择与持久化                                                                                          |
-| [pages/index.vue](../app/pages/index.vue)                              | 组合首页内容，提供正文焦点入口                                                                                |
-| [HomeIntroduction.vue](../app/components/home/HomeIntroduction.vue)    | 组合首屏介绍与图标入口，维护视口高度布局                                                                      |
-| [HomeLinks.vue](../app/components/home/HomeLinks.vue)                  | GitHub、邮箱与简历图标入口及交互                                                                              |
-| [DoodleStroke.vue](../app/components/doodle/DoodleStroke.vue)          | 手绘笔划的路径库与 SVG 输出，绘制进度由使用处的 `--doodle-offset` 控制                                        |
-| [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue)    | 自适应尺寸的手绘键盘聚焦扁圆（下方起笔顺时针、等粗 2px）                                                      |
-| [PlacedText.vue](../app/components/doodle/PlacedText.vue)              | 标题逐字落下，同时为读屏软件保留完整文字                                                                      |
-| [doodle-burst.ts](../app/utils/doodle-burst.ts)                        | 点击图标时在 `<body>` 上迸发的短线                                                                            |
-| [useDrawOnView.ts](../app/composables/useDrawOnView.ts)                | 正文中的手绘笔划在滚动进入视口时画出                                                                          |
-| [utils/profile.ts](../app/utils/profile.ts)                            | 站点域名、姓名、GitHub 与邮箱地址，供页面与组件共用                                                           |
-| [error.vue](../app/error.vue)                                          | 404 与其他错误的展示、返回首页入口                                                                            |
-| [pages/posts/](../app/pages/posts/)、[pages/tags/](../app/pages/tags/) | 文章列表、文章页与标签页的数据获取、SEO 与布局                                                                |
-| [components/posts/](../app/components/posts/)                          | 文章列表、标签链接、回到顶部、Mermaid 图表与 KaTeX 样式                                                       |
-| [components/content/](../app/components/content/)                      | 正文中可用的 MDC 组件，以及覆盖默认渲染的 `ProsePre`、`ProseImg`、`ProseBlockquote`                           |
-| [assets/main.css](../app/assets/main.css)                              | Tailwind、主题字体、主题样式和全局基础规则                                                                    |
-| [assets/site-palette.css](../app/assets/site-palette.css)              | 覆写主题语义色并定义站点手作涂鸦色板（`--doodle-*`）                                                          |
-| [assets/font-fallbacks.css](../app/assets/font-fallbacks.css)          | 度量校准后的本地回退字体栈                                                                                    |
-| [assets/article-content.css](../app/assets/article-content.css)        | 文章正文排版，只由文章页引入                                                                                  |
+| 文件                                                                            | 职责                                                                                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [app/app.vue](../app/app.vue)                                                   | 组合站点框架与当前路由页面                                                                                    |
+| [SiteFrame.vue](../app/components/site/SiteFrame.vue)                           | Header 中的站点导航、背景动效开关与主题按钮、跳到正文入口、背景层、内容栏与页脚组合；默认插槽承载页面         |
+| [SiteBackdrop.vue](../app/components/backdrop/SiteBackdrop.vue)                 | 背景层与前景层：蜡笔墙纸位于页面下方，可点击的蛋蛋位于页面上方                                                |
+| [BackdropMotionToggle.vue](../app/components/backdrop/BackdropMotionToggle.vue) | 背景动效开关按钮（动态 / 静止状态图标切换与可访问文案）                                                       |
+| [CrayonWallpaper.vue](../app/components/backdrop/CrayonWallpaper.vue)           | 铅笔涂鸦墙纸的漂移、跟随指针的蜡笔上色区域及其游走、滑回、静置与手动静止模式                                  |
+| [wallpaper-tile.ts](../app/components/backdrop/wallpaper-tile.ts)               | 随机生成墙纸图块：撒点、松弛、发牌与跨边缘补画，输出 SVG data URL                                             |
+| [backdrop-shapes.ts](../app/components/backdrop/backdrop-shapes.ts)             | 墙纸用到的十一种手绘图形路径                                                                                  |
+| [DoodleBuddy.vue](../app/components/backdrop/DoodleBuddy.vue)                   | 右下角的定格小人“蛋蛋”：探头、眨眼、挥手，点击时跳起并说话                                                    |
+| [SiteNavigation.vue](../app/components/site/SiteNavigation.vue)                 | “首页”“文章”“作品”导航与当前栏目判断                                                                          |
+| [SiteFooter.vue](../app/components/site/SiteFooter.vue)                         | 页脚文案与呈现，年份读取构建时写入的 `runtimeConfig`                                                          |
+| [SiteBackLink.vue](../app/components/site/SiteBackLink.vue)                     | 中性文字/箭头的辅助返回链接；404以可选decorated样式增加珊瑚橙波浪线，文章及其他错误保持默认；整页跳转时不预取 |
+| [ThemeSwitcher.vue](../app/components/theme/ThemeSwitcher.vue)                  | 主题偏好选择与持久化                                                                                          |
+| [pages/index.vue](../app/pages/index.vue)                                       | 组合首页内容，提供正文焦点入口                                                                                |
+| [HomeIntroduction.vue](../app/components/home/HomeIntroduction.vue)             | 组合首屏介绍与图标入口，维护视口高度布局                                                                      |
+| [HomeLinks.vue](../app/components/home/HomeLinks.vue)                           | GitHub、邮箱与简历图标入口及交互                                                                              |
+| [DoodleStroke.vue](../app/components/doodle/DoodleStroke.vue)                   | 手绘笔划的路径库与 SVG 输出，绘制进度由使用处的 `--doodle-offset` 控制                                        |
+| [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue)             | 自适应尺寸的手绘键盘聚焦扁圆（下方起笔顺时针、等粗 2px）                                                      |
+| [PlacedText.vue](../app/components/doodle/PlacedText.vue)                       | 标题逐字落下，同时为读屏软件保留完整文字                                                                      |
+| [doodle-burst.ts](../app/utils/doodle-burst.ts)                                 | 点击图标时在 `<body>` 上迸发的短线                                                                            |
+| [useBackdropMotion.ts](../app/composables/useBackdropMotion.ts)                 | 背景墙纸动态/静止偏好的共享状态、本地存储持久化、跨标签同步与系统动效偏好监听                                 |
+| [useDrawOnView.ts](../app/composables/useDrawOnView.ts)                         | 正文中的手绘笔划在滚动进入视口时画出                                                                          |
+| [utils/profile.ts](../app/utils/profile.ts)                                     | 站点域名、姓名、GitHub 与邮箱地址，供页面与组件共用                                                           |
+| [error.vue](../app/error.vue)                                                   | 404 与其他错误的展示、返回首页入口                                                                            |
+| [pages/posts/](../app/pages/posts/)、[pages/tags/](../app/pages/tags/)          | 文章列表、文章页与标签页的数据获取、SEO 与布局                                                                |
+| [components/posts/](../app/components/posts/)                                   | 文章列表、标签链接、回到顶部、Mermaid 图表与 KaTeX 样式                                                       |
+| [components/content/](../app/components/content/)                               | 正文中可用的 MDC 组件，以及覆盖默认渲染的 `ProsePre`、`ProseImg`、`ProseBlockquote`                           |
+| [assets/main.css](../app/assets/main.css)                                       | Tailwind、主题字体、主题样式和全局基础规则                                                                    |
+| [assets/site-palette.css](../app/assets/site-palette.css)                       | 覆写主题语义色并定义站点手作涂鸦色板（`--doodle-*`）                                                          |
+| [assets/font-fallbacks.css](../app/assets/font-fallbacks.css)                   | 度量校准后的本地回退字体栈                                                                                    |
+| [assets/article-content.css](../app/assets/article-content.css)                 | 文章正文排版，只由文章页引入                                                                                  |
 
 页面与错误页提供 `<main id="main-content" tabindex="-1">`，对应公共框架的“跳到正文”链接；`<main>` 只作为程序化焦点目标，不显示焦点轮廓。`SiteFrame` 的 Header 使用页面全宽，默认插槽由独立的居中内容栏承载，页脚在同一内容栏中接在页面之后；具体宽度和留白见 [设计方向](specs/design.md)。当前页面和组件范围以 [产品要求](specs/requirements.md) 为准。
 
 `SiteFrame` 对首页、文章、标签、作品与错误页使用同一个 48rem 最大外框和左右内边距，不接收页面宽度变体，不通过路由元信息改变宽度。错误页独立组合相同框架。作品列表只在共享内容栏内部通过容器查询安排图文，尺寸与断点由 [作品页规格](specs/projects.md) 维护。
 
-Header 使用两个网格列为导航与主题按钮保留空间。导航左缘根据框架宽度与页内留白定位，主题按钮仍贴近视口右侧；空间不足时由导航容器收紧间距并换行，Header 的自然高度参与正常文档流，不覆盖正文。
+Header 使用两个网格列为导航与右侧控件组（背景动效开关、主题按钮）保留空间。导航左缘根据框架宽度与页内留白定位，控件组仍贴近视口右侧；空间不足时由控件组纵向收拢、导航容器收紧间距并换行，Header 的自然高度参与正常文档流，不覆盖正文。
 
 首页介绍组件维护首屏的最小视口高度，为 Header 和 Footer 预留空间，联系方式与简历入口由介绍组件组合。页脚使用文档流布局，短页面由公共框架推至视口底部；内容超出视口时使用文档原生滚动。布局与滚动约定见 [设计方向](specs/design.md)。
 
@@ -75,7 +77,9 @@ Header 使用两个网格列为导航与主题按钮保留空间。导航左缘�
 
 - 漂移用 Web Animations 平移一层比视口宽一个图块、高两个图块的铅笔层，由合成器处理，不触发重绘；不要改回动画 `mask-position`，那会让整屏每帧重绘。
 - 蜡笔色只画在跟随上色区域移动的 400px 方框内。方框按漂移进度与自身位置偏移图块遮罩，并把渐变固定在视口坐标上，使彩色涂鸦与铅笔涂鸦重合；每帧只重绘这个方框。上色区域的坐标只写在方框上，不写在墙纸根元素上，否则会牵连铅笔层每帧重新计算样式并重绘。
-- 30s 无输入后逐帧循环停止，只剩合成器上的漂移。
+- 30s 无输入后逐帧循环停止，只剩合成器上的漂移；用户手动切换为背景静止时，暂停漂移并停止空闲逐帧循环，仅在鼠标移动时就地更新上色方框位置。
+
+背景动效偏好通过 `useBackdropMotion()` 管理，默认动态，持久化在 `localStorage`（`ayingott-backdrop-motion`）。与主题按钮相同，[nuxt.config.ts](../nuxt.config.ts) 通过 `bodyOpen` 内联脚本在首帧绘制前写入 `html[data-backdrop-motion]`，图标显隐由 CSS 属性选择器控制，避免刷新闪烁；客户端水合完成后解除禁用。系统开启 `prefers-reduced-motion: reduce` 时强制保持静止并禁用按钮。
 
 ## 文章内容管线
 
