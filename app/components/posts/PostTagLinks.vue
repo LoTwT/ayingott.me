@@ -69,11 +69,16 @@ html.dark .post-tag-link {
   translate: 0 -2px;
 }
 
-/* Keep the focus oval aligned with the tilted, lifted sticker when hover and focus coincide. */
+/* Expand the focus oval via CSS pad tokens so DoodleFocusRing recomputes a uniform 2px
+   path around the tilted sticker and its hard shadow without scaling stroke width. */
+.post-tag-link:hover {
+  --focus-oval-pad-x: 16;
+  --focus-oval-pad-y: 10;
+}
+
 .post-tag-link:hover > .post-tag-focus {
   rotate: var(--sticker-tilt);
-  translate: 0 -2px;
-  scale: 1.14 1.24;
+  translate: 1px -1px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -89,8 +94,7 @@ html.dark .post-tag-link {
   .post-tag-focus {
     transition:
       rotate 220ms var(--ease-sticker),
-      translate 220ms var(--ease-sticker),
-      scale 220ms var(--ease-sticker);
+      translate 220ms var(--ease-sticker);
   }
 }
 </style>

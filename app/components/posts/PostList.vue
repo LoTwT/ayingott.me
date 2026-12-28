@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from "vue"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import PostAiBadge from "~/components/posts/PostAiBadge.vue"
@@ -15,6 +22,56 @@ export interface PostListItem {
 }
 
 const props = defineProps<{ posts: readonly PostListItem[] }>()
+
+const listRootRef = shallowRef<HTMLElement | null>(null)
+const titleWidths = ref<Record<string, number>>({})
+
+// Measure tight wrapped ink width for balanced multi-line titles so the wave
+// underline and focus oval hug the rendered glyphs rather than trailing space.
+function syncTitleWidths() {
+  const root = listRootRef.value
+  if (!root || typeof document === "undefined") return
+  const next: Record<string, number> = {}
+  const range = document.createRange()
+
+  for (const el of root.querySelectorAll<HTMLElement>("[data-title-path]")) {
+    const postPath = el.dataset.titlePath
+    if (!postPath) continue
+    range.selectNodeContents(el)
+    const width = Math.ceil(range.getBoundingClientRect().width)
+    if (width > 1) next[postPath] = width
+  }
+
+  titleWidths.value = next
+}
+
+let listResizeObserver: ResizeObserver | undefined
+let disposed = false
+
+watch(
+  () => props.posts,
+  () => syncTitleWidths(),
+  { flush: "post" },
+)
+
+onMounted(() => {
+  syncTitleWidths()
+  const root = listRootRef.value
+  if (root && typeof ResizeObserver !== "undefined") {
+    listResizeObserver = new ResizeObserver(() => syncTitleWidths())
+    listResizeObserver.observe(root)
+  }
+  window.addEventListener("resize", syncTitleWidths, { passive: true })
+  document.fonts?.ready.then(() => {
+    if (!disposed) syncTitleWidths()
+  })
+})
+
+onBeforeUnmount(() => {
+  disposed = true
+  listResizeObserver?.disconnect()
+  window.removeEventListener("resize", syncTitleWidths)
+})
 
 // date is a YYYY-MM-DD string; slice it instead of parsing it with Date to avoid time zone shifts.
 // motionOrder counts across years, so the whole list lands as one sequence.
@@ -35,7 +92,7 @@ const postsGroupedByYear = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-12">
+  <div ref="listRootRef" class="flex flex-col gap-12">
     <section
       v-for="group in postsGroupedByYear"
       :key="group.year"
@@ -59,12 +116,19 @@ const postsGroupedByYear = computed(() => {
               :to="post.path"
               :style="{
                 '--content-link-color': contentLinkColor(`post:${post.path}`),
+                '--title-ink-width': titleWidths[post.path]
+                  ? `${titleWidths[post.path]}px`
+                  : undefined,
               }"
               class="post-list-title doodle-focus-host relative inline-block text-lg font-medium text-balance text-(--text-primary)"
             >
-              {{ post.title }}
+              <span :data-title-path="post.path">{{ post.title }}</span>
               <DoodleStroke shape="wave" class="post-list-title-underline" />
-              <DoodleFocusRing :pad-x="12" :pad-y="4" />
+              <DoodleFocusRing
+                :width="titleWidths[post.path]"
+                :pad-x="12"
+                :pad-y="4"
+              />
             </NuxtLink>
             <div
               v-if="post.ai || post.tags?.length"
@@ -91,7 +155,7 @@ const postsGroupedByYear = computed(() => {
   /* Sits just under the glyphs, clear of the tags below. */
   bottom: -2px;
   left: 0;
-  width: 100%;
+  width: var(--title-ink-width, 100%);
   height: 6px;
   stroke-width: 1.8;
   color: var(--content-link-color);

@@ -43,13 +43,23 @@
 }
 
 .article-content :is(h2, h3, h4) > a {
+  position: relative;
   color: inherit;
   text-decoration: none;
 }
 
-/* 悬停标题时，左侧转出一个 # 提示可以链接到此处。 */
-.article-content :is(h2, h3, h4) > a {
-  position: relative;
+.article-content :is(h2, h3, h4) > a:hover {
+  color: inherit;
+}
+
+.article-content :is(h2, h3, h4) > a:focus-visible {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--text-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 .article-content :is(h2, h3, h4) > a::before {
@@ -62,10 +72,20 @@
   scale: 0.6;
 }
 
+@media (max-width: 39.99rem) {
+  .article-content :is(h2, h3, h4) > a::before {
+    left: -0.85em;
+  }
+}
+
 .article-content :is(h2, h3, h4) > a:is(:hover, :focus-visible)::before {
   opacity: 1;
   rotate: 0deg;
   scale: 1;
+}
+
+.article-content :is(h2, h3, h4) > a:focus-visible::before {
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,24 +97,24 @@
   }
 }
 
-.article-content a {
+.article-content a:not(:is(h2, h3, h4) > a) {
   color: var(--reading-link);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.article-content a:hover {
+.article-content a:not(:is(h2, h3, h4) > a):hover {
   color: var(--reading-link-hover);
 }
 
-.article-content a:focus-visible {
+.article-content a:not(:is(h2, h3, h4) > a):focus-visible {
   color: var(--text-primary);
   padding: 0 0.12em;
   margin: 0 -0.12em;
   background-image: linear-gradient(
     transparent 44%,
-    rgb(255 208 47 / 0.48) 44%,
-    rgb(255 208 47 / 0.48) 96%,
+    color-mix(in srgb, var(--doodle-yellow) 48%, transparent) 44%,
+    color-mix(in srgb, var(--doodle-yellow) 48%, transparent) 96%,
     transparent 96%
   );
   -webkit-box-decoration-break: clone;
@@ -107,23 +127,26 @@
   outline-offset: 2px;
 }
 
-html.dark .article-content a:focus-visible {
+html.dark .article-content a:not(:is(h2, h3, h4) > a):focus-visible {
   background-image: linear-gradient(
     transparent 44%,
-    rgb(255 208 47 / 0.24) 44%,
-    rgb(255 208 47 / 0.24) 96%,
+    color-mix(in srgb, var(--doodle-yellow) 24%, transparent) 44%,
+    color-mix(in srgb, var(--doodle-yellow) 24%, transparent) 96%,
     transparent 96%
   );
 }
 
 @media (prefers-contrast: more) {
-  .article-content a:focus-visible {
+  .article-content :is(h2, h3, h4) > a:focus-visible,
+  .article-content a:not(:is(h2, h3, h4) > a):focus-visible {
     outline: 3px solid var(--text-primary);
   }
 }
 
 @media (forced-colors: active) {
-  .article-content a:focus-visible {
+  .article-content :is(h2, h3, h4) > a:focus-visible,
+  .article-content a:not(:is(h2, h3, h4) > a):focus-visible,
+  html.dark .article-content a:not(:is(h2, h3, h4) > a):focus-visible {
     background-image: none;
     outline: 2px solid Highlight;
   }
@@ -208,6 +231,33 @@ html.dark .article-content a:focus-visible {
 @media (forced-colors: active) {
   .article-content table {
     scrollbar-color: auto;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .article-content table::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .article-content table::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .article-content table::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-full);
+    background: var(--scrollbar-thumb);
+  }
+
+  .article-content table::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  @media (prefers-contrast: more) {
+    .article-content table::-webkit-scrollbar-thumb,
+    .article-content table::-webkit-scrollbar-thumb:hover {
+      background: var(--border-strong);
+    }
   }
 }
 

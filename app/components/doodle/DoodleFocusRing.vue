@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef } from "vue"
+import { onBeforeUnmount, onMounted, shallowRef, watch } from "vue"
 
 const props = withDefaults(
   defineProps<{
     padX?: number
     padY?: number
+    width?: number
   }>(),
   {
     padX: 0,
     padY: 0,
+    width: undefined,
   },
 )
 
 const svgRef = shallowRef<SVGSVGElement | null>(null)
+const isReady = shallowRef(false)
 const boxWidth = shallowRef(48)
 const boxHeight = shallowRef(48)
 const offsetX = shallowRef(0)
@@ -85,36 +88,49 @@ function syncGeometry() {
   const host = svgRef.value?.parentElement
   if (!host) return
 
-  const hostWidth = host.offsetWidth
+  const measuredWidth =
+    props.width && props.width > 1 ? props.width : host.offsetWidth
   const hostHeight = host.offsetHeight
-  if (hostWidth <= 1 || hostHeight <= 1) return
+  if (measuredWidth <= 1 || hostHeight <= 1) return
 
   const styles = getComputedStyle(host)
   const padX = readCssPixels(styles, "--focus-oval-pad-x", props.padX)
   const padY = readCssPixels(styles, "--focus-oval-pad-y", props.padY)
 
-  const w = Math.max(16, Math.round(hostWidth + padX * 2))
+  const w = Math.max(16, Math.round(measuredWidth + padX * 2))
   const h = Math.max(16, Math.round(hostHeight + padY * 2))
 
-  offsetX.value = -padX
-  offsetY.value = -padY
+  // Offset from padding-box so bordered hosts stay centered around their border-box.
+  offsetX.value = -padX - host.clientLeft
+  offsetY.value = -padY - host.clientTop
   boxWidth.value = w
   boxHeight.value = h
   pathData.value = buildBottomClockwiseOval(w, h)
+  isReady.value = true
 }
 
 let resizeObserver: ResizeObserver | undefined
+let observedHost: HTMLElement | null = null
 let disposed = false
+
+watch(() => [props.padX, props.padY, props.width], syncGeometry)
 
 onMounted(() => {
   const host = svgRef.value?.parentElement
   if (!host) return
+  observedHost = host
   syncGeometry()
 
   if (typeof ResizeObserver !== "undefined") {
     resizeObserver = new ResizeObserver(() => syncGeometry())
     resizeObserver.observe(host)
   }
+
+  // Re-sync when container queries or hover/focus states alter --focus-oval-pad-*.
+  window.addEventListener("resize", syncGeometry, { passive: true })
+  host.addEventListener("focus", syncGeometry)
+  host.addEventListener("pointerenter", syncGeometry)
+  host.addEventListener("pointerleave", syncGeometry)
 
   document.fonts?.ready.then(() => {
     if (!disposed) syncGeometry()
@@ -124,6 +140,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   disposed = true
   resizeObserver?.disconnect()
+  window.removeEventListener("resize", syncGeometry)
+  observedHost?.removeEventListener("focus", syncGeometry)
+  observedHost?.removeEventListener("pointerenter", syncGeometry)
+  observedHost?.removeEventListener("pointerleave", syncGeometry)
 })
 </script>
 
@@ -137,6 +157,7 @@ onBeforeUnmount(() => {
       left: `${offsetX}px`,
       width: `${boxWidth}px`,
       height: `${boxHeight}px`,
+      visibility: isReady ? undefined : 'hidden',
     }"
     aria-hidden="true"
     focusable="false"

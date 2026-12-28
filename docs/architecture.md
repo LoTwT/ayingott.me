@@ -47,6 +47,7 @@ Cloudflare 的构建配置与发布步骤见 [发布说明](release.md)。
 | [HomeIntroduction.vue](../app/components/home/HomeIntroduction.vue)    | 组合首屏介绍与图标入口，维护视口高度布局                                                                      |
 | [HomeLinks.vue](../app/components/home/HomeLinks.vue)                  | GitHub、邮箱与简历图标入口及交互                                                                              |
 | [DoodleStroke.vue](../app/components/doodle/DoodleStroke.vue)          | 手绘笔划的路径库与 SVG 输出，绘制进度由使用处的 `--doodle-offset` 控制                                        |
+| [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue)    | 自适应尺寸的手绘键盘聚焦扁圆（下方起笔顺时针、等粗 2px）                                                      |
 | [PlacedText.vue](../app/components/doodle/PlacedText.vue)              | 标题逐字落下，同时为读屏软件保留完整文字                                                                      |
 | [doodle-burst.ts](../app/utils/doodle-burst.ts)                        | 点击图标时在 `<body>` 上迸发的短线                                                                            |
 | [useDrawOnView.ts](../app/composables/useDrawOnView.ts)                | 正文中的手绘笔划在滚动进入视口时画出                                                                          |
@@ -56,6 +57,8 @@ Cloudflare 的构建配置与发布步骤见 [发布说明](release.md)。
 | [components/posts/](../app/components/posts/)                          | 文章列表、标签链接、回到顶部、Mermaid 图表与 KaTeX 样式                                                       |
 | [components/content/](../app/components/content/)                      | 正文中可用的 MDC 组件，以及覆盖默认渲染的 `ProsePre`、`ProseImg`、`ProseBlockquote`                           |
 | [assets/main.css](../app/assets/main.css)                              | Tailwind、主题字体、主题样式和全局基础规则                                                                    |
+| [assets/site-palette.css](../app/assets/site-palette.css)              | 覆写主题语义色并定义站点手作涂鸦色板（`--doodle-*`）                                                          |
+| [assets/font-fallbacks.css](../app/assets/font-fallbacks.css)          | 度量校准后的本地回退字体栈                                                                                    |
 | [assets/article-content.css](../app/assets/article-content.css)        | 文章正文排版，只由文章页引入                                                                                  |
 
 页面与错误页提供 `<main id="main-content" tabindex="-1">`，对应公共框架的“跳到正文”链接；`<main>` 只作为程序化焦点目标，不显示焦点轮廓。`SiteFrame` 的 Header 使用页面全宽，默认插槽由独立的居中内容栏承载，页脚在同一内容栏中接在页面之后；具体宽度和留白见 [设计方向](specs/design.md)。当前页面和组件范围以 [产品要求](specs/requirements.md) 为准。
