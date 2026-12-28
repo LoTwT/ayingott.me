@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, shallowRef } from "vue"
 import { useError, useRoute } from "#imports"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 
 const route = useRoute()
@@ -37,10 +38,11 @@ onMounted(() => {
           :to="link.href"
           :aria-current="currentSection === link.section ? 'page' : undefined"
           :class="{ 'is-drawn': isMounted && currentSection === link.section }"
-          class="navigation-link relative inline-flex min-h-11 items-center rounded-(--radius-control) text-base text-(--text-muted) focus-ring hover:text-(--text-secondary) aria-[current=page]:text-(--text-primary)"
+          class="navigation-link doodle-focus-host relative inline-flex min-h-11 items-center text-base text-(--text-muted) hover:text-(--text-secondary) focus-visible:text-(--text-primary) aria-[current=page]:text-(--text-primary)"
         >
           {{ link.label }}
           <DoodleStroke shape="underline" class="navigation-underline" />
+          <DoodleFocusRing :pad-x="12" :pad-y="4" />
         </NuxtLink>
       </li>
     </ul>
@@ -66,6 +68,11 @@ onMounted(() => {
 @container site-navigation (inline-size < 12em) {
   .navigation-links {
     column-gap: 0.5rem;
+  }
+
+  .navigation-link {
+    --focus-oval-pad-x: 6;
+    --focus-oval-pad-y: 3;
   }
 }
 

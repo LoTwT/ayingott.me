@@ -2,6 +2,7 @@
 import "#build/theme-font-content-subsets.css"
 import { Rss } from "@lucide/vue"
 import { queryCollection, useAsyncData, useHead, useSeoMeta } from "#imports"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import PlacedText from "~/components/doodle/PlacedText.vue"
 import PostList from "~/components/posts/PostList.vue"
 import { ownerName, siteOrigin } from "~/utils/profile"
@@ -49,7 +50,7 @@ useSeoMeta({
         href="/feed.xml"
         aria-label="RSS 订阅"
         title="RSS 订阅"
-        class="wobble-on-hover -mr-3 grid size-11 shrink-0 place-items-center rounded-(--radius-control) text-(--text-muted) focus-ring hover:text-(--text-secondary)"
+        class="wobble-on-hover doodle-focus-host relative -mr-3 grid size-11 shrink-0 place-items-center text-(--text-muted) hover:text-(--text-secondary) focus-visible:text-(--text-primary)"
       >
         <Rss
           :size="20"
@@ -57,6 +58,7 @@ useSeoMeta({
           class="wobble-target"
           aria-hidden="true"
         />
+        <DoodleFocusRing :pad-x="0" :pad-y="0" />
       </a>
     </div>
     <PostList v-if="posts?.length" :posts="posts" class="mt-12" />

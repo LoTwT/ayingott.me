@@ -41,8 +41,8 @@
     --accent-contrast-hover: var(--doodle-ink);
     --accent-contrast-active: var(--doodle-ink);
 
-    --focus-ring-color: var(--doodle-blue);
-    --focus-ring-shadow: 0 0 0 4px var(--doodle-yellow);
+    --focus-ring-color: var(--text-primary);
+    --focus-ring-shadow: none;
     --focus-ring-on-accent-color: var(--doodle-ink);
     --focus-ring-on-accent-shadow: 0 0 0 4px #ffffff;
 
@@ -101,8 +101,8 @@
     --accent-contrast-hover: var(--doodle-ink);
     --accent-contrast-active: var(--doodle-ink);
 
-    --focus-ring-color: var(--doodle-yellow);
-    --focus-ring-shadow: 0 0 0 4px var(--doodle-blue);
+    --focus-ring-color: var(--text-primary);
+    --focus-ring-shadow: none;
     --focus-ring-on-accent-color: var(--doodle-ink);
     --focus-ring-on-accent-shadow: 0 0 0 4px #ffffff;
 

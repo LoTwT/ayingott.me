@@ -8,6 +8,7 @@ import {
   watchEffect,
 } from "vue"
 import { useColorMode } from "#imports"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 
 const themeOptions = [
@@ -190,7 +191,7 @@ function cycleTheme(event: MouseEvent) {
     :disabled="colorMode.unknown"
     :aria-label="buttonLabel"
     :title="buttonTitle"
-    class="wobble-on-hover relative grid size-11 cursor-pointer place-items-center rounded-(--radius-control) text-(--text-secondary) focus-ring hover:text-(--text-primary)"
+    class="wobble-on-hover doodle-focus-host relative grid size-11 cursor-pointer place-items-center text-(--text-secondary) hover:text-(--text-primary) focus-visible:text-(--text-primary)"
     @click="cycleTheme"
   >
     <span class="wobble-target grid" aria-hidden="true">
@@ -210,6 +211,7 @@ function cycleTheme(event: MouseEvent) {
       :data-theme="themeCelebration.theme"
       class="theme-celebration"
     />
+    <DoodleFocusRing :pad-x="0" :pad-y="0" />
   </button>
 </template>
 

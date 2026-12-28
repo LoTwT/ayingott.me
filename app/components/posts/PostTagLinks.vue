@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
+
 withDefaults(
   defineProps<{ tags: readonly string[]; size?: "small" | "regular" }>(),
   { size: "small" },
@@ -15,9 +17,10 @@ withDefaults(
     <li v-for="tag in tags" :key="tag" class="post-tag-item">
       <NuxtLink
         :to="`/tags/${tag}`"
-        class="post-tag-link rounded-none text-(--text-muted) focus-ring hover:text-(--text-secondary)"
+        class="post-tag-link doodle-focus-host relative rounded-none text-(--text-muted) hover:text-(--text-secondary) focus-visible:text-(--text-primary)"
       >
         <span class="post-tag-sticker">#{{ tag }}</span>
+        <DoodleFocusRing :pad-x="6" :pad-y="5" class="post-tag-focus" />
       </NuxtLink>
     </li>
   </ul>
@@ -66,6 +69,13 @@ html.dark .post-tag-link {
   translate: 0 -2px;
 }
 
+/* Keep the focus oval aligned with the tilted, lifted sticker when hover and focus coincide. */
+.post-tag-link:hover > .post-tag-focus {
+  rotate: var(--sticker-tilt);
+  translate: 0 -2px;
+  scale: 1.14 1.24;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .post-tag-sticker {
     transition:
@@ -74,6 +84,13 @@ html.dark .post-tag-link {
       box-shadow 220ms var(--ease-sticker),
       rotate 220ms var(--ease-sticker),
       translate 220ms var(--ease-sticker);
+  }
+
+  .post-tag-focus {
+    transition:
+      rotate 220ms var(--ease-sticker),
+      translate 220ms var(--ease-sticker),
+      scale 220ms var(--ease-sticker);
   }
 }
 </style>

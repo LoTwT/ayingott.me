@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight } from "@lucide/vue"
 import type { Project } from "~/data/projects"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import ProjectDescriptionText from "~/components/projects/ProjectDescriptionText.vue"
 import ProjectPreview from "~/components/projects/ProjectPreview.vue"
@@ -65,11 +66,12 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="`${project.name} · ${link.label}（新标签页打开）`"
-                class="project-link focus-ring"
+                class="project-link doodle-focus-host"
               >
                 {{ link.label }}
                 <ArrowUpRight :size="16" aria-hidden="true" />
                 <DoodleStroke shape="wave" class="link-underline" />
+                <DoodleFocusRing :pad-x="11" :pad-y="0" />
               </a>
             </li>
           </ul>
@@ -320,7 +322,6 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  border-radius: var(--radius-control);
   color: var(--text-primary);
 }
 
@@ -333,8 +334,8 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   color: var(--content-link-color);
 }
 
-.project-link:hover .link-underline,
-.project-link:focus-visible .link-underline {
+/* Hover draws the colored wave; keyboard focus draws the ink oval. */
+.project-link:hover .link-underline {
   --doodle-offset: 0;
 }
 

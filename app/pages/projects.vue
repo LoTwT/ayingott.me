@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight } from "@lucide/vue"
 import { useHead, useSeoMeta } from "#imports"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import PlacedText from "~/components/doodle/PlacedText.vue"
 import ProjectList from "~/components/projects/ProjectList.vue"
@@ -47,11 +48,12 @@ useSeoMeta({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Lo 的 GitHub（新标签页打开）"
-        class="ending-link focus-ring"
+        class="ending-link doodle-focus-host"
         :style="{ '--content-link-color': contentLinkColor('profile:github') }"
       >
         GitHub <ArrowUpRight :size="16" aria-hidden="true" />
         <DoodleStroke shape="wave" class="ending-underline" />
+        <DoodleFocusRing :pad-x="11" :pad-y="0" />
       </a>
     </p>
   </main>
@@ -89,8 +91,12 @@ useSeoMeta({
   min-height: 2.75rem;
   align-items: center;
   gap: 0.25rem;
-  border-radius: var(--radius-control);
   color: var(--text-muted);
+}
+
+.ending-link:hover,
+.ending-link:focus-visible {
+  color: var(--text-primary);
 }
 
 .ending-underline {
@@ -102,8 +108,8 @@ useSeoMeta({
   color: var(--content-link-color);
 }
 
-.ending-link:hover .ending-underline,
-.ending-link:focus-visible .ending-underline {
+/* Hover draws the colored wave; keyboard focus draws the ink oval. */
+.ending-link:hover .ending-underline {
   --doodle-offset: 0;
 }
 

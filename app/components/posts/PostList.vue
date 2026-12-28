@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
@@ -59,14 +60,15 @@ const postsGroupedByYear = computed(() => {
               :style="{
                 '--content-link-color': contentLinkColor(`post:${post.path}`),
               }"
-              class="post-list-title relative inline-block rounded-(--radius-control) text-lg font-medium text-balance text-(--text-primary) focus-ring"
+              class="post-list-title doodle-focus-host relative inline-block text-lg font-medium text-balance text-(--text-primary)"
             >
               {{ post.title }}
               <DoodleStroke shape="wave" class="post-list-title-underline" />
+              <DoodleFocusRing :pad-x="12" :pad-y="4" />
             </NuxtLink>
             <div
               v-if="post.ai || post.tags?.length"
-              class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2"
+              class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2"
             >
               <PostAiBadge v-if="post.ai" />
               <PostTagLinks :tags="post.tags ?? []" />
@@ -95,8 +97,8 @@ const postsGroupedByYear = computed(() => {
   color: var(--content-link-color);
 }
 
-.post-list-title:hover .post-list-title-underline,
-.post-list-title:focus-visible .post-list-title-underline {
+/* Hover draws the colored wave; keyboard focus draws the ink oval. */
+.post-list-title:hover .post-list-title-underline {
   --doodle-offset: 0;
 }
 
