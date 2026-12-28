@@ -11,7 +11,7 @@ import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
-import { contentLinkColor } from "~/utils/content-link-color"
+import { contentLinkColor } from "~/utils/profile"
 
 export interface PostListItem {
   path: string
@@ -22,46 +22,35 @@ export interface PostListItem {
 }
 
 const props = defineProps<{ posts: readonly PostListItem[] }>()
-
 const listRootRef = shallowRef<HTMLElement | null>(null)
 const titleWidths = ref<Record<string, number>>({})
+let observer: ResizeObserver | undefined
+let disposed = false
 
-// Measure tight wrapped ink width for balanced multi-line titles so the wave
-// underline and focus oval hug the rendered glyphs rather than trailing space.
 function syncTitleWidths() {
   const root = listRootRef.value
   if (!root || typeof document === "undefined") return
   const next: Record<string, number> = {}
   const range = document.createRange()
-
   for (const el of root.querySelectorAll<HTMLElement>("[data-title-path]")) {
-    const postPath = el.dataset.titlePath
-    if (!postPath) continue
+    const key = el.dataset.titlePath
+    if (!key) continue
     range.selectNodeContents(el)
     const width = Math.ceil(range.getBoundingClientRect().width)
-    if (width > 1) next[postPath] = width
+    if (width > 1) next[key] = width
   }
-
   titleWidths.value = next
 }
 
-let listResizeObserver: ResizeObserver | undefined
-let disposed = false
-
-watch(
-  () => props.posts,
-  () => syncTitleWidths(),
-  { flush: "post" },
-)
+watch(() => props.posts, syncTitleWidths, { flush: "post" })
 
 onMounted(() => {
   syncTitleWidths()
-  const root = listRootRef.value
-  if (root && typeof ResizeObserver !== "undefined") {
-    listResizeObserver = new ResizeObserver(() => syncTitleWidths())
-    listResizeObserver.observe(root)
+  if (listRootRef.value && typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(syncTitleWidths)
+    observer.observe(listRootRef.value)
   }
-  window.addEventListener("resize", syncTitleWidths, { passive: true })
+  addEventListener("resize", syncTitleWidths, { passive: true })
   document.fonts?.ready.then(() => {
     if (!disposed) syncTitleWidths()
   })
@@ -69,25 +58,20 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   disposed = true
-  listResizeObserver?.disconnect()
-  window.removeEventListener("resize", syncTitleWidths)
+  observer?.disconnect()
+  removeEventListener("resize", syncTitleWidths)
 })
 
-// date is a YYYY-MM-DD string; slice it instead of parsing it with Date to avoid time zone shifts.
-// motionOrder counts across years, so the whole list lands as one sequence.
+// Group into a Map so duplicate year IDs/keys never occur even for non-monotonic input.
 const postsGroupedByYear = computed(() => {
-  const groups: {
-    year: string
-    posts: (PostListItem & { motionOrder: number })[]
-  }[] = []
+  const byYear = new Map<string, (PostListItem & { motionOrder: number })[]>()
   props.posts.forEach((post, motionOrder) => {
     const year = post.date.slice(0, 4)
-    const lastGroup = groups.at(-1)
-    const orderedPost = { ...post, motionOrder }
-    if (lastGroup?.year === year) lastGroup.posts.push(orderedPost)
-    else groups.push({ year, posts: [orderedPost] })
+    const list = byYear.get(year) ?? []
+    list.push({ ...post, motionOrder })
+    byYear.set(year, list)
   })
-  return groups
+  return [...byYear].map(([year, posts]) => ({ year, posts }))
 })
 </script>
 
@@ -120,10 +104,13 @@ const postsGroupedByYear = computed(() => {
                   ? `${titleWidths[post.path]}px`
                   : undefined,
               }"
-              class="post-list-title doodle-focus-host relative inline-block text-lg font-medium text-balance text-(--text-primary)"
+              class="doodle-focus-host relative inline-block text-lg font-medium text-balance text-(--text-primary)"
             >
               <span :data-title-path="post.path">{{ post.title }}</span>
-              <DoodleStroke shape="wave" class="post-list-title-underline" />
+              <DoodleStroke
+                shape="wave"
+                class="doodle-wave -bottom-0.5 w-(--title-ink-width,100%)"
+              />
               <DoodleFocusRing
                 :width="titleWidths[post.path]"
                 :pad-x="12"
@@ -151,29 +138,12 @@ const postsGroupedByYear = computed(() => {
 </template>
 
 <style scoped>
-.post-list-title-underline {
-  /* Sits just under the glyphs, clear of the tags below. */
-  bottom: -2px;
-  left: 0;
-  width: var(--title-ink-width, 100%);
-  height: 6px;
-  stroke-width: 1.8;
-  color: var(--content-link-color);
-}
-
-/* Hover draws the colored wave; keyboard focus draws the ink oval. */
-.post-list-title:hover .post-list-title-underline {
-  --doodle-offset: 0;
-}
-
-/* Items drop in tilted one way, then the other; past the first screen they all land together. */
 @media (prefers-reduced-motion: no-preference) {
   .post-list-item {
     --placed-rotation: -1.2deg;
     animation: dropped 520ms var(--ease-sticker) both;
     animation-delay: calc(min(var(--motion-order), 8) * 60ms + 120ms);
   }
-
   .post-list-item:nth-child(even) {
     --placed-rotation: 0.9deg;
   }

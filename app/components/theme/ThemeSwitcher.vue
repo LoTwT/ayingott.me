@@ -17,76 +17,56 @@ const themeOptions = [
   { value: "dark", label: "深色", icon: Moon },
 ] as const
 
-const colorMode = useColorMode()
-// Long enough for the icon swap; the page reveal ends with its view transition.
-const iconTransitionDuration = 560
-let iconTransitionTimeout: number | undefined
-let themeViewTransition: ViewTransition | undefined
-
-// After the page turns light or dark, a few hand-drawn marks appear around the button:
-// sun rays for light, little stars for dark. They draw, linger, then fade.
-const celebrationDuration = 1100
-let celebrationId = 0
-let celebrationTimeout: number | undefined
-const themeCelebration = shallowRef<{ id: number; theme: "light" | "dark" }>()
-
-// The new theme spreads out as an ink blot rather than a perfect circle. The radius of
-// each point is fixed, so every blot has the same hand-cut edge; it turns slightly as it grows.
 const inkBlotOffsets = [
   0.07, -0.05, 0.1, -0.08, 0.04, 0.09, -0.06, 0.05, -0.09, 0.03, 0.08, -0.04,
 ] as const
 
-function formatPoint(x: number, y: number) {
-  return `${x.toFixed(1)} ${y.toFixed(1)}`
-}
+const colorMode = useColorMode()
+let iconTimer: number | undefined
+let celebrationTimer: number | undefined
+let activeTransition: ViewTransition | undefined
+let celebrationId = 0
+const themeCelebration = shallowRef<{ id: number; theme: "light" | "dark" }>()
 
-function inkBlotPath(
-  centerX: number,
-  centerY: number,
-  radius: number,
-  rotation: number,
-) {
-  const points = inkBlotOffsets.map((offset, index) => {
-    const angle = (index / inkBlotOffsets.length) * Math.PI * 2 + rotation
-    const distance = radius * (1 + offset)
-    return [
-      centerX + Math.cos(angle) * distance,
-      centerY + Math.sin(angle) * distance,
-    ] as const
+const pt = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`
+
+function inkBlotPath(cx: number, cy: number, radius: number, rotation: number) {
+  const n = inkBlotOffsets.length
+  const pts = inkBlotOffsets.map((off, i) => {
+    const a = (i / n) * Math.PI * 2 + rotation
+    const r = radius * (1 + off)
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as const
   })
-  const pointAt = (index: number) =>
-    points[(index + points.length) % points.length]!
-  // Catmull-Rom through the points, written as cubic curves, closes into a smooth blot.
-  let path = `M${formatPoint(...pointAt(0))}`
-  for (let index = 0; index < points.length; index++) {
-    const [x0, y0] = pointAt(index - 1)
-    const [x1, y1] = pointAt(index)
-    const [x2, y2] = pointAt(index + 1)
-    const [x3, y3] = pointAt(index + 2)
-    path += ` C${formatPoint(x1 + (x2 - x0) / 6, y1 + (y2 - y0) / 6)} ${formatPoint(x2 - (x3 - x1) / 6, y2 - (y3 - y1) / 6)} ${formatPoint(x2, y2)}`
+  const at = (i: number) => pts[(i + n) % n]!
+  let d = `M${pt(...at(0))}`
+  for (let i = 0; i < n; i++) {
+    const [x0, y0] = at(i - 1)
+    const [x1, y1] = at(i)
+    const [x2, y2] = at(i + 1)
+    const [x3, y3] = at(i + 2)
+    d += ` C${pt(x1 + (x2 - x0) / 6, y1 + (y2 - y0) / 6)} ${pt(x2 - (x3 - x1) / 6, y2 - (y3 - y1) / 6)} ${pt(x2, y2)}`
   }
-  return `path("${path} Z")`
+  return `path("${d} Z")`
 }
 
-const currentTheme = computed(
+const current = computed(
   () =>
-    themeOptions.find((option) => option.value === colorMode.preference) ??
+    themeOptions.find((o) => o.value === colorMode.preference) ??
     themeOptions[0],
 )
-const nextTheme = computed(
+const next = computed(
   () =>
-    themeOptions[themeOptions.indexOf(currentTheme.value) + 1] ??
-    themeOptions[0],
+    themeOptions[
+      (themeOptions.indexOf(current.value) + 1) % themeOptions.length
+    ]!,
 )
-// The tooltip only names the current theme; the accessible name also says what a click does,
-// since a screen reader user cannot see the icon cycle.
 const buttonTitle = computed(() =>
-  colorMode.unknown ? "主题加载中" : `主题：${currentTheme.value.label}`,
+  colorMode.unknown ? "主题加载中" : `主题：${current.value.label}`,
 )
 const buttonLabel = computed(() =>
   colorMode.unknown
     ? "主题加载中"
-    : `主题：${currentTheme.value.label}，点击切换为${nextTheme.value.label}`,
+    : `主题：${current.value.label}，点击切换为${next.value.label}`,
 )
 
 if (import.meta.client) {
@@ -97,78 +77,57 @@ if (import.meta.client) {
   })
 }
 
-onBeforeUnmount(() => {
-  finishThemeTransition()
-  window.clearTimeout(celebrationTimeout)
-})
-
-function celebrateTheme(theme: "light" | "dark") {
-  window.clearTimeout(celebrationTimeout)
-  themeCelebration.value = { id: ++celebrationId, theme }
-  celebrationTimeout = window.setTimeout(() => {
-    themeCelebration.value = undefined
-  }, celebrationDuration)
+function finishTransition() {
+  window.clearTimeout(iconTimer)
+  activeTransition?.skipTransition()
+  activeTransition = undefined
+  delete document.documentElement.dataset.themeTransition
 }
 
-function finishThemeTransition() {
-  window.clearTimeout(iconTransitionTimeout)
-  themeViewTransition?.skipTransition()
-  themeViewTransition = undefined
-  delete document.documentElement.dataset.themeTransition
+function celebrate(theme: "light" | "dark") {
+  window.clearTimeout(celebrationTimer)
+  themeCelebration.value = { id: ++celebrationId, theme }
+  celebrationTimer = window.setTimeout(() => {
+    themeCelebration.value = undefined
+  }, 1100)
 }
 
 function cycleTheme(event: MouseEvent) {
   const root = document.documentElement
-  const preference = nextTheme.value.value
-  const resolvedTheme =
+  const preference = next.value.value
+  const resolved =
     preference === "system"
       ? window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light"
       : preference
 
-  finishThemeTransition()
-
+  finishTransition()
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     colorMode.preference = preference
     return
   }
 
-  const themeChanges = resolvedTheme !== colorMode.value
-
-  // Only the icon changes when the page stays light or dark, or the browser cannot reveal it.
-  if (!themeChanges || !document.startViewTransition) {
+  const changes = resolved !== colorMode.value
+  if (!changes || !document.startViewTransition) {
     root.dataset.themeTransition = "icon"
     colorMode.preference = preference
-    if (themeChanges) celebrateTheme(resolvedTheme)
-    iconTransitionTimeout = window.setTimeout(
-      finishThemeTransition,
-      iconTransitionDuration,
-    )
+    if (changes) celebrate(resolved)
+    iconTimer = window.setTimeout(finishTransition, 560)
     return
   }
 
-  // The blot grows from the button until even its innermost dips cover the farthest corner.
-  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  const originX = bounds.left + bounds.width / 2
-  const originY = bounds.top + bounds.height / 2
-  const farthestCorner = Math.hypot(
-    Math.max(originX, window.innerWidth - originX),
-    Math.max(originY, window.innerHeight - originY),
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const ox = rect.left + rect.width / 2
+  const oy = rect.top + rect.height / 2
+  const maxDist = Math.hypot(
+    Math.max(ox, window.innerWidth - ox),
+    Math.max(oy, window.innerHeight - oy),
   )
-  const smallestOffset = Math.min(...inkBlotOffsets)
-  root.style.setProperty(
-    "--theme-reveal-from",
-    inkBlotPath(originX, originY, 4, -0.6),
-  )
+  root.style.setProperty("--theme-reveal-from", inkBlotPath(ox, oy, 4, -0.6))
   root.style.setProperty(
     "--theme-reveal-to",
-    inkBlotPath(
-      originX,
-      originY,
-      (farthestCorner / (1 + smallestOffset)) * 1.1,
-      0,
-    ),
+    inkBlotPath(ox, oy, (maxDist / (1 + Math.min(...inkBlotOffsets))) * 1.1, 0),
   )
   root.dataset.themeTransition = "page"
 
@@ -176,13 +135,18 @@ function cycleTheme(event: MouseEvent) {
     colorMode.preference = preference
     await nextTick()
   })
-  themeViewTransition = transition
+  activeTransition = transition
   transition.finished.finally(() => {
-    if (themeViewTransition !== transition) return
-    finishThemeTransition()
-    celebrateTheme(resolvedTheme)
+    if (activeTransition !== transition) return
+    finishTransition()
+    celebrate(resolved)
   })
 }
+
+onBeforeUnmount(() => {
+  finishTransition()
+  window.clearTimeout(celebrationTimer)
+})
 </script>
 
 <template>
@@ -201,7 +165,7 @@ function cycleTheme(event: MouseEvent) {
         :key="option.value"
         :data-theme-icon="option.value"
         :size="20"
-        class="theme-icon"
+        class="swap-icon theme-icon"
       />
     </span>
     <DoodleStroke
@@ -216,14 +180,6 @@ function cycleTheme(event: MouseEvent) {
 </template>
 
 <style scoped>
-.theme-icon {
-  grid-area: 1 / 1;
-  opacity: 0;
-  rotate: -90deg;
-  scale: 0.4;
-  pointer-events: none;
-}
-
 html:not([data-theme-preference="light"]):not([data-theme-preference="dark"])
   .theme-icon[data-theme-icon="system"],
 html[data-theme-preference="light"] .theme-icon[data-theme-icon="light"],
@@ -255,11 +211,9 @@ html[data-theme-preference="dark"] .theme-icon[data-theme-icon="dark"] {
   from {
     rotate: -12deg;
   }
-
   60% {
     opacity: 1;
   }
-
   to {
     opacity: 0;
     rotate: 8deg;

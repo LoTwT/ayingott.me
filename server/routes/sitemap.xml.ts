@@ -1,7 +1,6 @@
 import { queryCollection } from "@nuxt/content/server"
 import { defineEventHandler, setHeader } from "h3"
-import { siteOrigin } from "~~/app/utils/profile"
-import { projectsPage } from "~~/app/utils/projects-page"
+import { projectsPage, siteOrigin } from "~~/app/utils/profile"
 
 export default defineEventHandler(async (event) => {
   const posts = await queryCollection(event, "posts")
@@ -20,19 +19,17 @@ export default defineEventHandler(async (event) => {
     })),
     ...tags.map((tag) => ({ path: `/tags/${tag}` })),
   ]
-  const urls = entries.map(({ path, lastModified }) =>
-    [
-      "  <url>",
-      `    <loc>${siteOrigin}${path}</loc>`,
-      ...(lastModified ? [`    <lastmod>${lastModified}</lastmod>`] : []),
-      "  </url>",
-    ].join("\n"),
-  )
+  const urls = entries
+    .map(
+      ({ path, lastModified }) =>
+        `  <url>\n    <loc>${siteOrigin}${path}</loc>${lastModified ? `\n    <lastmod>${lastModified}</lastmod>` : ""}\n  </url>`,
+    )
+    .join("\n")
 
   setHeader(event, "content-type", "application/xml; charset=utf-8")
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.join("\n")}
+${urls}
 </urlset>
 `
 })

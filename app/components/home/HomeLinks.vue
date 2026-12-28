@@ -3,7 +3,6 @@ import { FileText, Mail } from "@lucide/vue"
 import githubMarkUrl from "~/assets/icons/github.svg?inline"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
-import { burstAround } from "~/utils/doodle-burst"
 import {
   contactEmailAddress,
   githubProfileUrl,
@@ -11,27 +10,64 @@ import {
 } from "~/utils/profile"
 
 const githubMaskImage = `url("${githubMarkUrl}")`
+const burstColors = [
+  "var(--doodle-yellow)",
+  "var(--doodle-pink)",
+  "var(--doodle-blue)",
+  "var(--doodle-green)",
+  "var(--doodle-orange)",
+  "var(--doodle-purple)",
+]
 
 const links = [
   {
     label: `GitHub：${githubUsername}`,
     href: githubProfileUrl,
     icon: "github",
+    ring: "var(--content-link-coral)",
     openInNewTab: true,
   },
   {
     label: `邮箱：${contactEmailAddress}`,
     href: `mailto:${contactEmailAddress}`,
     icon: "mail",
+    ring: "var(--content-link-berry)",
     openInNewTab: false,
   },
   {
     label: "简历（PDF）",
     href: "/resume.pdf",
     icon: "resume",
+    ring: "var(--content-link-violet)",
     openInNewTab: true,
   },
 ] as const
+
+function burstAround(control: Element) {
+  if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    return
+  }
+  const ns = "http://www.w3.org/2000/svg"
+  const bounds = control.getBoundingClientRect()
+  const burst = document.createElementNS(ns, "svg")
+  burst.setAttribute("class", "doodle-burst")
+  burst.setAttribute("viewBox", "0 0 56 56")
+  burst.setAttribute("aria-hidden", "true")
+  burst.style.left = `${bounds.left + bounds.width / 2}px`
+  burst.style.top = `${bounds.top + bounds.height / 2}px`
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + (i % 3) * 0.13 - 0.13
+    const line = document.createElementNS(ns, "line")
+    line.setAttribute("x1", String(28 + Math.cos(a) * 14))
+    line.setAttribute("y1", String(28 + Math.sin(a) * 14))
+    line.setAttribute("x2", String(28 + Math.cos(a) * 27))
+    line.setAttribute("y2", String(28 + Math.sin(a) * 27))
+    line.style.stroke = burstColors[i % burstColors.length]!
+    burst.append(line)
+  }
+  document.body.append(burst)
+  window.setTimeout(() => burst.remove(), 520)
+}
 </script>
 
 <template>
@@ -51,8 +87,8 @@ const links = [
             link.openInNewTab ? `${link.label}，在新标签页打开` : link.label
           "
           :title="link.label"
-          class="contact-link wobble-on-hover doodle-focus-host relative flex size-11 items-center justify-center"
-          :class="`contact-link--${link.icon}`"
+          :style="{ '--contact-ring-color': link.ring }"
+          class="contact-link wobble-on-hover doodle-focus-host relative flex size-11 items-center justify-center text-(--text-muted) hover:text-(--text-secondary) focus-visible:text-(--text-secondary)"
           @click="burstAround($event.currentTarget as Element)"
         >
           <span
@@ -71,10 +107,9 @@ const links = [
             />
             <FileText v-else class="size-6" :stroke-width="2" />
           </span>
-          <!-- Each ring starts at a different angle, so the three do not look stamped. -->
           <DoodleStroke
             shape="ring"
-            class="contact-link-ring"
+            class="contact-link-ring inset-0 size-full stroke-[1.6]"
             :style="{ rotate: `${index * 120}deg` }"
           />
           <DoodleFocusRing :pad-x="5" :pad-y="5" />
@@ -85,41 +120,12 @@ const links = [
 </template>
 
 <style scoped>
-.contact-link {
-  color: var(--text-muted);
-}
-
-.contact-link:hover,
-.contact-link:focus-visible {
-  color: var(--text-secondary);
-}
-
-.contact-link--github {
-  --contact-ring-color: var(--content-link-coral);
-}
-
-.contact-link--mail {
-  --contact-ring-color: var(--content-link-berry);
-}
-
-.contact-link--resume {
-  --contact-ring-color: var(--content-link-violet);
-}
-
 .contact-link-ring {
-  inset: 0;
-  width: 100%;
-  height: 100%;
   color: var(--contact-ring-color);
-  stroke-width: 1.6;
 }
-
-/* Hover keeps the colored inner ring; keyboard focus uses the larger outer ink ring. */
 .contact-link:hover .contact-link-ring {
   --doodle-offset: 0;
 }
-
-/* The icons land after the greeting. */
 @media (prefers-reduced-motion: no-preference) {
   .contact-link-item {
     --placed-rotation: 8deg;

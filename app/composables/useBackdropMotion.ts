@@ -2,7 +2,6 @@ import { computed, onBeforeUnmount, onMounted } from "vue"
 import { useState } from "#imports"
 
 export type BackdropMotion = "animated" | "static"
-
 export const backdropMotionStorageKey = "ayingott-backdrop-motion"
 
 let activeConsumers = 0
@@ -10,97 +9,92 @@ let reducedMotionQuery: MediaQueryList | undefined
 let onStorageEvent: ((event: StorageEvent) => void) | undefined
 let onReducedMotionChange: ((event: MediaQueryListEvent) => void) | undefined
 
-function parseBackdropMotion(value: string | null | undefined): BackdropMotion {
+export function parseBackdropMotion(
+  value: string | null | undefined,
+): BackdropMotion {
   return value === "static" ? "static" : "animated"
 }
 
-function readStoredBackdropMotion(): BackdropMotion {
+export function resolveStorageBackdropMotion(
+  event: Pick<StorageEvent, "key" | "newValue">,
+): BackdropMotion | undefined {
+  // localStorage.clear() emits key === null, resetting motion back to "animated".
+  if (event.key !== null && event.key !== backdropMotionStorageKey) {
+    return undefined
+  }
+  return parseBackdropMotion(event.key === null ? null : event.newValue)
+}
+
+function readStoredMotion(): BackdropMotion {
   try {
-    return parseBackdropMotion(
-      window.localStorage.getItem(backdropMotionStorageKey),
-    )
+    return parseBackdropMotion(localStorage.getItem(backdropMotionStorageKey))
   } catch {
     return parseBackdropMotion(document.documentElement.dataset.backdropMotion)
   }
 }
 
-function writeStoredBackdropMotion(value: BackdropMotion) {
-  try {
-    window.localStorage.setItem(backdropMotionStorageKey, value)
-  } catch {
-    // Ignore storage failures in restricted browsing contexts; the session state still updates.
-  }
-}
-
-function applyBackdropMotionDataset(value: BackdropMotion) {
-  document.documentElement.dataset.backdropMotion = value
-}
-
 export function useBackdropMotion() {
   const motion = useState<BackdropMotion>("backdrop-motion", () => "animated")
-  const isReady = useState<boolean>("backdrop-motion-ready", () => false)
-  const prefersReducedMotion = useState<boolean>(
+  const isReady = useState("backdrop-motion-ready", () => false)
+  const prefersReducedMotion = useState(
     "backdrop-prefers-reduced-motion",
     () => false,
   )
-
   const isStatic = computed(() => motion.value === "static")
+
+  function apply(value: BackdropMotion) {
+    motion.value = value
+    document.documentElement.dataset.backdropMotion = value
+  }
 
   function setBackdropMotion(value: BackdropMotion) {
     motion.value = value
     if (!import.meta.client) return
-    writeStoredBackdropMotion(value)
-    applyBackdropMotionDataset(value)
+    try {
+      localStorage.setItem(backdropMotionStorageKey, value)
+    } catch {
+      // Ignore restricted storage contexts; session state still updates.
+    }
+    document.documentElement.dataset.backdropMotion = value
   }
 
   function toggleBackdropMotion() {
-    if (prefersReducedMotion.value) return
-    setBackdropMotion(isStatic.value ? "animated" : "static")
+    if (!prefersReducedMotion.value) {
+      setBackdropMotion(isStatic.value ? "animated" : "static")
+    }
   }
 
   let isMounted = false
-
   onMounted(() => {
     isMounted = true
-    if (!isReady.value) {
-      const initial = readStoredBackdropMotion()
-      motion.value = initial
-      applyBackdropMotionDataset(initial)
-    }
-
-    reducedMotionQuery ??= window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (!isReady.value) apply(readStoredMotion())
+    reducedMotionQuery ??= matchMedia("(prefers-reduced-motion: reduce)")
     prefersReducedMotion.value = reducedMotionQuery.matches
     isReady.value = true
 
-    if (activeConsumers === 0) {
-      onStorageEvent = (event: StorageEvent) => {
-        if (event.key !== backdropMotionStorageKey) return
-        const next = parseBackdropMotion(event.newValue)
-        motion.value = next
-        applyBackdropMotionDataset(next)
+    if (activeConsumers++ === 0) {
+      onStorageEvent = (event) => {
+        const next = resolveStorageBackdropMotion(event)
+        if (next) apply(next)
       }
-      onReducedMotionChange = (event: MediaQueryListEvent) => {
+      onReducedMotionChange = (event) => {
         prefersReducedMotion.value = event.matches
       }
-      window.addEventListener("storage", onStorageEvent)
+      addEventListener("storage", onStorageEvent)
       reducedMotionQuery.addEventListener("change", onReducedMotionChange)
     }
-    activeConsumers += 1
   })
 
   onBeforeUnmount(() => {
     if (!import.meta.client || !isMounted || activeConsumers === 0) return
     isMounted = false
-    activeConsumers -= 1
-    if (activeConsumers === 0) {
-      if (onStorageEvent) {
-        window.removeEventListener("storage", onStorageEvent)
-        onStorageEvent = undefined
-      }
+    if (--activeConsumers === 0) {
+      if (onStorageEvent) removeEventListener("storage", onStorageEvent)
       if (reducedMotionQuery && onReducedMotionChange) {
         reducedMotionQuery.removeEventListener("change", onReducedMotionChange)
-        onReducedMotionChange = undefined
       }
+      onStorageEvent = undefined
+      onReducedMotionChange = undefined
       reducedMotionQuery = undefined
     }
   })

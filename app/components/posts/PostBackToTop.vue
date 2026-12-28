@@ -4,32 +4,30 @@ import { onBeforeUnmount, shallowRef, watch } from "vue"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 
 const props = defineProps<{ observedTitle: HTMLElement | null }>()
-
-const isTitleOutOfView = shallowRef(false)
-let titleObserver: IntersectionObserver | undefined
+const isVisible = shallowRef(false)
+let observer: IntersectionObserver | undefined
 
 watch(
   () => props.observedTitle,
   (title) => {
-    titleObserver?.disconnect()
+    observer?.disconnect()
     if (!title) return
-    titleObserver = new IntersectionObserver(([entry]) => {
-      isTitleOutOfView.value = !entry!.isIntersecting
+    observer = new IntersectionObserver(([entry]) => {
+      isVisible.value = !entry!.isIntersecting
     })
-    titleObserver.observe(title)
+    observer.observe(title)
   },
   { flush: "post" },
 )
 
-onBeforeUnmount(() => titleObserver?.disconnect())
+onBeforeUnmount(() => observer?.disconnect())
 
 function scrollToTop() {
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches
   window.scrollTo({
     top: 0,
-    behavior: prefersReducedMotion ? "auto" : "smooth",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
   })
   document.getElementById("main-content")?.focus({ preventScroll: true })
 }
@@ -40,7 +38,7 @@ function scrollToTop() {
     type="button"
     aria-label="回到顶部"
     title="回到顶部"
-    :data-visible="isTitleOutOfView"
+    :data-visible="isVisible"
     class="back-to-top doodle-focus-host fixed right-6 bottom-6 z-10 grid size-11 cursor-pointer place-items-center rounded-full text-(--text-secondary) hover:text-(--text-primary) focus-visible:text-(--text-primary) sm:right-10 sm:bottom-10"
     @click="scrollToTop"
   >
@@ -55,7 +53,6 @@ function scrollToTop() {
 </template>
 
 <style scoped>
-/* Soft canvas halo shields the arrow over narrow-screen copy without a hard circular border. */
 .back-to-top {
   background: radial-gradient(
     circle,
@@ -78,10 +75,8 @@ function scrollToTop() {
     visibility 0s;
 }
 
-/* The arrow hops up once, as if about to fly back to the top. */
 @media (prefers-reduced-motion: no-preference) {
-  .back-to-top:hover .back-to-top-arrow,
-  .back-to-top:focus-visible .back-to-top-arrow {
+  .back-to-top:is(:hover, :focus-visible) .back-to-top-arrow {
     animation: hop 520ms var(--ease-out-soft);
   }
 }
@@ -91,7 +86,6 @@ function scrollToTop() {
     translate: 0 -5px;
     rotate: -6deg;
   }
-
   60% {
     translate: 0 1px;
     rotate: 3deg;

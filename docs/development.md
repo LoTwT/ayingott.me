@@ -38,7 +38,8 @@
 ## 检查
 
 ```bash
-pnpm check   # lint、格式与类型检查
+pnpm check   # lint、格式、类型检查与属性/不变量测试
+pnpm test    # 仅运行 Node 属性与不变量测试
 pnpm build   # 静态生成，同时执行文章校验
 pnpm preview # 用 Wrangler 预览 .output/public
 ```

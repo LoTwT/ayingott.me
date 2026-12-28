@@ -3,37 +3,16 @@ import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 </script>
 
 <template>
-  <span class="post-ai-badge">
+  <span
+    class="post-ai-badge relative isolate inline-flex shrink-0 -rotate-[1.5deg] cursor-default items-center px-1 py-0.5 font-mono text-xs leading-[1.2] font-medium whitespace-nowrap text-(--text-primary) select-none hover:rotate-0"
+  >
     <DoodleStroke shape="marker" class="post-ai-badge-marker" />
-    <span class="post-ai-badge-text">AI 执笔</span>
+    <span class="relative z-1">AI 执笔</span>
     <DoodleStroke shape="sparkle" class="post-ai-badge-sparkle" />
   </span>
 </template>
 
 <style scoped>
-.post-ai-badge {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  isolation: isolate;
-  padding: 2px 4px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.2;
-  font-weight: 500;
-  color: var(--text-primary);
-  white-space: nowrap;
-  user-select: none;
-  cursor: default;
-  rotate: -1.5deg;
-}
-
-.post-ai-badge-text {
-  position: relative;
-  z-index: 1;
-}
-
 .post-ai-badge-marker {
   --doodle-offset: 0;
   bottom: 0;
@@ -64,10 +43,6 @@ html.dark .post-ai-badge-marker {
   transform-origin: 0 100%;
 }
 
-.post-ai-badge:hover {
-  rotate: 0deg;
-}
-
 .post-ai-badge:hover .post-ai-badge-marker {
   scale: 1.06 1.08;
   opacity: 0.95;
@@ -81,27 +56,13 @@ html.dark .post-ai-badge:hover .post-ai-badge-marker {
   .post-ai-badge {
     transition: rotate 260ms var(--ease-sticker);
   }
-
   .post-ai-badge-marker {
     transition:
       scale 260ms var(--ease-sticker),
       opacity 180ms;
   }
-
   .post-ai-badge:hover .post-ai-badge-sparkle {
-    animation: post-ai-badge-twinkle 520ms var(--ease-out-soft);
-  }
-}
-
-@keyframes post-ai-badge-twinkle {
-  30% {
-    scale: 1.35;
-    rotate: 14deg;
-  }
-
-  60% {
-    scale: 0.9;
-    rotate: -6deg;
+    animation: twinkle 520ms var(--ease-out-soft);
   }
 }
 </style>

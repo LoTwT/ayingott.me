@@ -10,17 +10,17 @@ import {
 import { useColorMode } from "#imports"
 
 const props = defineProps<{ source: string }>()
-
 const colorMode = useColorMode()
-const diagramContainer = useTemplateRef<HTMLDivElement>("diagramContainer")
+const container = useTemplateRef<HTMLDivElement>("container")
 const diagramId = `mermaid-${useId()}`
-let renderSequence = 0
-const hasRenderError = shallowRef(false)
+const hasError = shallowRef(false)
+let seq = 0
+let observer: IntersectionObserver | undefined
+let entered = false
 
-// Rendered on the client because build-time rendering would need a headless browser.
 async function renderDiagram() {
-  const currentRender = ++renderSequence
-  const renderId = `${diagramId}-${currentRender}`
+  const run = ++seq
+  const renderId = `${diagramId}-${run}`
   const { default: mermaid } = await import("mermaid")
   mermaid.initialize({
     startOnLoad: false,
@@ -29,59 +29,51 @@ async function renderDiagram() {
   })
   try {
     const { svg } = await mermaid.render(renderId, props.source)
-    if (currentRender === renderSequence && diagramContainer.value) {
-      hasRenderError.value = false
-      diagramContainer.value.innerHTML = svg
+    if (run === seq && container.value) {
+      hasError.value = false
+      container.value.innerHTML = svg
     }
   } catch (error) {
-    // A failed render leaves mermaid's temporary nodes at the end of <body>.
     document.getElementById(`d${renderId}`)?.remove()
     document.getElementById(renderId)?.remove()
-    if (currentRender === renderSequence) hasRenderError.value = true
+    if (run === seq) hasError.value = true
     console.error("Mermaid diagram failed to render", error)
   }
 }
 
-// Download mermaid only when the diagram nears the viewport, so it does not compete
-// with the first screen for bandwidth.
-let visibilityObserver: IntersectionObserver | undefined
-let hasEnteredViewport = false
-
 watch(
   () => colorMode.value,
   () => {
-    if (hasEnteredViewport && !hasRenderError.value) void renderDiagram()
+    if (entered && !hasError.value) void renderDiagram()
   },
 )
 
 onMounted(() => {
-  visibilityObserver = new IntersectionObserver(
+  observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return
-      visibilityObserver?.disconnect()
-      hasEnteredViewport = true
+      observer?.disconnect()
+      entered = true
       void renderDiagram()
     },
     { rootMargin: "200px" },
   )
-  visibilityObserver.observe(diagramContainer.value!)
+  observer.observe(container.value!)
 })
 
-onBeforeUnmount(() => visibilityObserver?.disconnect())
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <!-- Fixed height: the diagram scales inside it, so rendering causes no layout shift. -->
-  <div class="mermaid-diagram">
-    <!-- On a syntax error, show the source as a code block within the same box. -->
+  <div class="flex h-80 justify-center">
     <pre
-      v-if="hasRenderError"
-      class="mermaid-diagram-source"
+      v-if="hasError"
+      class="size-full overflow-auto"
     ><code>{{ source }}</code></pre>
     <div
       v-else
-      ref="diagramContainer"
-      class="mermaid-diagram-canvas"
+      ref="container"
+      class="mermaid-canvas flex size-full justify-center"
       role="img"
       aria-label="图表"
     />
@@ -89,27 +81,8 @@ onBeforeUnmount(() => visibilityObserver?.disconnect())
 </template>
 
 <style scoped>
-.mermaid-diagram {
-  display: flex;
-  justify-content: center;
-  block-size: 20rem;
-}
-
-.mermaid-diagram-canvas {
-  display: flex;
-  justify-content: center;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.mermaid-diagram-canvas :deep(svg) {
+.mermaid-canvas :deep(svg) {
   width: 100%;
   height: 100%;
-}
-
-.mermaid-diagram-source {
-  inline-size: 100%;
-  block-size: 100%;
-  overflow: auto;
 }
 </style>

@@ -1,8 +1,7 @@
-/* Site color palette overriding @ayingott/theme semantic color tokens inside @layer base
-   (above @layer theme). Non-color tokens (radius, spacing, motion, shadow, reading typography)
-   remain governed by @ayingott/theme 0.7.0. Every :root color override is paired in .dark. */
+/* Site color palette overriding @ayingott/theme semantic tokens in @layer base. */
 @layer base {
-  :root {
+  :root,
+  .dark {
     --doodle-ink: #111111;
     --doodle-yellow: #ffd02f;
     --doodle-pink: #ff7ab8;
@@ -10,123 +9,81 @@
     --doodle-green: #3ddc84;
     --doodle-purple: #c3a6ff;
     --doodle-orange: #ff6b4a;
-    --paper-shadow: #111111;
-
     --content-link-coral: var(--doodle-orange);
+    --accent-primary: var(--doodle-yellow);
+    --accent-primary-hover: var(--doodle-pink);
+    --accent-primary-active: var(--doodle-orange);
+    --accent-contrast: var(--doodle-ink);
+    --accent-contrast-hover: var(--doodle-ink);
+    --accent-contrast-active: var(--doodle-ink);
+    --focus-ring-color: var(--text-primary);
+    --focus-ring-shadow: none;
+    --focus-ring-on-accent-color: var(--doodle-ink);
+    --focus-ring-on-accent-shadow: 0 0 0 4px #ffffff;
+    --status-success: var(--doodle-green);
+    --status-success-fg: var(--doodle-ink);
+    --status-success-bg: var(--doodle-green);
+    --status-success-border: var(--doodle-ink);
+    --status-warning: var(--doodle-yellow);
+    --status-warning-fg: var(--doodle-ink);
+    --status-warning-bg: var(--doodle-yellow);
+    --status-warning-border: var(--doodle-ink);
+    --status-danger: var(--doodle-orange);
+    --status-danger-fg: var(--doodle-ink);
+    --status-danger-bg: var(--doodle-orange);
+    --status-danger-border: var(--doodle-ink);
+    --status-info: var(--doodle-blue);
+    --status-info-fg: #ffffff;
+    --status-info-bg: var(--doodle-blue);
+    --status-info-border: var(--doodle-ink);
+    --scrollbar-track: transparent;
+  }
+
+  :root {
+    --paper-shadow: #111111;
     --content-link-berry: #de4f89;
     --content-link-violet: #8a67cf;
-
     --surface-canvas: #fcf6ea;
     --surface-panel: #ffffff;
     --surface-elevated: #fff9eb;
     --surface-subtle: #ffe9a8;
     --surface-muted: #e8d9b7;
-
     --text-primary: #111111;
     --text-secondary: #3a3429;
     --text-muted: #5a5141;
     --text-inverse: #ffffff;
     --text-accent: var(--doodle-blue);
     --text-accent-hover: #111111;
-
     --border-subtle: rgb(17 17 17 / 0.62);
     --border-default: #111111;
     --border-strong: #111111;
-
-    --accent-primary: var(--doodle-yellow);
-    --accent-primary-hover: var(--doodle-pink);
-    --accent-primary-active: var(--doodle-orange);
     --accent-soft: var(--doodle-purple);
-    --accent-contrast: var(--doodle-ink);
-    --accent-contrast-hover: var(--doodle-ink);
-    --accent-contrast-active: var(--doodle-ink);
-
-    --focus-ring-color: var(--text-primary);
-    --focus-ring-shadow: none;
-    --focus-ring-on-accent-color: var(--doodle-ink);
-    --focus-ring-on-accent-shadow: 0 0 0 4px #ffffff;
-
-    --status-success: var(--doodle-green);
-    --status-success-fg: var(--doodle-ink);
-    --status-success-bg: var(--doodle-green);
-    --status-success-border: var(--doodle-ink);
-    --status-warning: var(--doodle-yellow);
-    --status-warning-fg: var(--doodle-ink);
-    --status-warning-bg: var(--doodle-yellow);
-    --status-warning-border: var(--doodle-ink);
-    --status-danger: var(--doodle-orange);
-    --status-danger-fg: var(--doodle-ink);
-    --status-danger-bg: var(--doodle-orange);
-    --status-danger-border: var(--doodle-ink);
-    --status-info: var(--doodle-blue);
-    --status-info-fg: #ffffff;
-    --status-info-bg: var(--doodle-blue);
-    --status-info-border: var(--doodle-ink);
-
     --scrollbar-thumb: rgb(17 17 17 / 0.22);
     --scrollbar-thumb-hover: rgb(17 17 17 / 0.36);
-    --scrollbar-track: transparent;
-
     --scrim: rgb(17 17 17 / 0.36);
   }
 
   .dark {
     --paper-shadow: #080808;
-
     --content-link-berry: #ff84b4;
     --content-link-violet: #b99aff;
-
     --surface-canvas: #191918;
     --surface-panel: #222220;
     --surface-elevated: #2b2b28;
     --surface-subtle: #343430;
     --surface-muted: #3e3e38;
-
     --text-primary: #e8e6df;
     --text-secondary: #c3c1b8;
     --text-muted: #aaa89e;
     --text-inverse: #111111;
     --text-accent: var(--doodle-purple);
     --text-accent-hover: var(--doodle-yellow);
-
     --border-subtle: rgb(232 230 223 / 0.28);
     --border-default: #908e84;
     --border-strong: #d1cec4;
-
-    --accent-primary: var(--doodle-yellow);
-    --accent-primary-hover: var(--doodle-pink);
-    --accent-primary-active: var(--doodle-orange);
     --accent-soft: #373044;
-    --accent-contrast: var(--doodle-ink);
-    --accent-contrast-hover: var(--doodle-ink);
-    --accent-contrast-active: var(--doodle-ink);
-
-    --focus-ring-color: var(--text-primary);
-    --focus-ring-shadow: none;
-    --focus-ring-on-accent-color: var(--doodle-ink);
-    --focus-ring-on-accent-shadow: 0 0 0 4px #ffffff;
-
-    --status-success: var(--doodle-green);
-    --status-success-fg: var(--doodle-ink);
-    --status-success-bg: var(--doodle-green);
-    --status-success-border: var(--doodle-ink);
-    --status-warning: var(--doodle-yellow);
-    --status-warning-fg: var(--doodle-ink);
-    --status-warning-bg: var(--doodle-yellow);
-    --status-warning-border: var(--doodle-ink);
-    --status-danger: var(--doodle-orange);
-    --status-danger-fg: var(--doodle-ink);
-    --status-danger-bg: var(--doodle-orange);
-    --status-danger-border: var(--doodle-ink);
-    --status-info: var(--doodle-blue);
-    --status-info-fg: #ffffff;
-    --status-info-bg: var(--doodle-blue);
-    --status-info-border: var(--doodle-ink);
-
     --scrollbar-thumb: rgb(232 230 223 / 0.24);
     --scrollbar-thumb-hover: rgb(232 230 223 / 0.38);
-    --scrollbar-track: transparent;
-
     --scrim: rgb(8 8 8 / 0.64);
   }
 }

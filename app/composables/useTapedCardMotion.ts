@@ -6,12 +6,50 @@ interface CardPointer {
   clientY: number
 }
 
-const pointerProperties = [
+const pointerProps = [
   "--pointer-lift",
   "--pointer-pitch",
   "--pointer-yaw",
   "--pointer-turn",
 ] as const
+
+export interface TapedCardGeometry {
+  dx: number
+  dy: number
+  width: number
+  height: number
+  matrix: { a: number; b: number; c: number; d: number }
+  anchorX: number
+  restingTurn: number
+}
+
+// Pure pose math guarded against NaN/degenerate geometry (fixes CE-8).
+export function computeTapedCardPose(g: TapedCardGeometry) {
+  if (!(g.width > 0) || !(g.height > 0)) return undefined
+  const x = Math.min(
+    g.width,
+    Math.max(0, g.matrix.a * g.dx + g.matrix.b * g.dy + g.width / 2),
+  )
+  const y = Math.min(
+    g.height,
+    Math.max(0, g.matrix.c * g.dx + g.matrix.d * g.dy + g.height / 2),
+  )
+  const anchorX = Number.isFinite(g.anchorX) ? g.anchorX : g.width / 2
+  const restingTurn = Number.isFinite(g.restingTurn) ? g.restingTurn : 0
+  const horiz = Math.max(anchorX, g.width - anchorX) || 1
+  const down = y / g.height
+  const across = (x - anchorX) / horiz
+  const reach = Math.min(
+    1,
+    Math.hypot(x - anchorX, y) / Math.hypot(horiz, g.height),
+  )
+  return {
+    lift: 0.35 + 0.65 * reach,
+    pitch: 0.84 + 2 * down,
+    yaw: -3 * across * (0.35 + 0.65 * down),
+    turn: 0.35 * restingTurn + 1.5 * across * (0.3 + 0.7 * down),
+  }
+}
 
 export function useTapedCardMotion() {
   let motionAllowed: MediaQueryList | undefined
@@ -25,61 +63,35 @@ export function useTapedCardMotion() {
     frame = 0
     followTimer = 0
     if (pointer) {
-      for (const property of pointerProperties) {
-        pointer.stage.style.removeProperty(property)
-      }
+      for (const prop of pointerProps) pointer.stage.style.removeProperty(prop)
       delete pointer.stage.dataset.pointerFollowing
+      pointer = undefined
     }
-    pointer = undefined
   }
 
   function updateCardPose({ stage, clientX, clientY }: CardPointer) {
     const paper = stage.querySelector<HTMLElement>(".preview-paper")
     if (!paper) return
-
-    // Measure the stationary stage so the tilted paper cannot feed back into its hit area.
     const bounds = stage.getBoundingClientRect()
     const style = getComputedStyle(stage)
-    const width = Number.parseFloat(style.width)
-    const height = Number.parseFloat(style.height)
-    if (!width || !height) return
-    const rotation = new DOMMatrixReadOnly(
-      style.transform === "none" ? undefined : style.transform,
-    )
-    const dx = clientX - bounds.x - bounds.width / 2
-    const dy = clientY - bounds.y - bounds.height / 2
-    const x = Math.min(
-      width,
-      Math.max(0, rotation.a * dx + rotation.b * dy + width / 2),
-    )
-    const y = Math.min(
-      height,
-      Math.max(0, rotation.c * dx + rotation.d * dy + height / 2),
-    )
-    const anchorX = Number.parseFloat(getComputedStyle(paper).transformOrigin)
-    const restingTurn = Number.parseFloat(
-      style.getPropertyValue("--paper-hover-turn"),
-    )
-    const horizontalReach = Math.max(anchorX, width - anchorX)
-    const down = y / height
-    const across = (x - anchorX) / horizontalReach
-    const reach = Math.min(
-      1,
-      Math.hypot(x - anchorX, y) / Math.hypot(horizontalReach, height),
-    )
-
-    // Start at the row's gentle lift and add more freedom away from the tape.
-    stage.style.setProperty("--pointer-lift", String(0.35 + 0.65 * reach))
-    stage.style.setProperty("--pointer-pitch", `${0.84 + 2 * down}deg`)
-    stage.style.setProperty(
-      "--pointer-yaw",
-      `${-3 * across * (0.35 + 0.65 * down)}deg`,
-    )
-    // A little in-plane swing makes the free edge visible without steep perspective.
-    stage.style.setProperty(
-      "--pointer-turn",
-      `${0.35 * restingTurn + 1.5 * across * (0.3 + 0.7 * down)}deg`,
-    )
+    const pose = computeTapedCardPose({
+      dx: clientX - bounds.x - bounds.width / 2,
+      dy: clientY - bounds.y - bounds.height / 2,
+      width: Number.parseFloat(style.width),
+      height: Number.parseFloat(style.height),
+      matrix: new DOMMatrixReadOnly(
+        style.transform === "none" ? undefined : style.transform,
+      ),
+      anchorX: Number.parseFloat(getComputedStyle(paper).transformOrigin),
+      restingTurn: Number.parseFloat(
+        style.getPropertyValue("--paper-hover-turn"),
+      ),
+    })
+    if (!pose) return
+    stage.style.setProperty("--pointer-lift", String(pose.lift))
+    stage.style.setProperty("--pointer-pitch", `${pose.pitch}deg`)
+    stage.style.setProperty("--pointer-yaw", `${pose.yaw}deg`)
+    stage.style.setProperty("--pointer-turn", `${pose.turn}deg`)
   }
 
   function trackCardPointer(event: PointerEvent) {
@@ -98,15 +110,16 @@ export function useTapedCardMotion() {
       }, 220)
       return
     }
-    if (frame) return
-    frame = requestAnimationFrame(() => {
-      frame = 0
-      if (pointer && motionAllowed?.matches) updateCardPose(pointer)
-    })
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (pointer && motionAllowed?.matches) updateCardPose(pointer)
+      })
+    }
   }
 
   onMounted(() => {
-    motionAllowed = window.matchMedia(
+    motionAllowed = matchMedia(
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     )
     motionAllowed.addEventListener("change", resetCardPointer)
