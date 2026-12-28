@@ -1,11 +1,11 @@
 const svgNamespace = "http://www.w3.org/2000/svg"
 const burstColors = [
-  "var(--brutal-yellow)",
-  "var(--brutal-pink)",
-  "var(--brutal-blue)",
-  "var(--brutal-green)",
-  "var(--brutal-orange)",
-  "var(--brutal-purple)",
+  "var(--doodle-yellow)",
+  "var(--doodle-pink)",
+  "var(--doodle-blue)",
+  "var(--doodle-green)",
+  "var(--doodle-orange)",
+  "var(--doodle-purple)",
 ]
 const burstLineCount = 7
 const burstDuration = 520

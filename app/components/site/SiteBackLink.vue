@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft } from "@lucide/vue"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 
 defineProps<{
@@ -16,7 +17,7 @@ defineProps<{
     :external="external"
     :prefetch="external ? false : undefined"
     :class="{ 'back-link--decorated': decorated }"
-    class="back-link inline-flex min-h-11 items-center gap-1.5 rounded-(--radius-control) text-(--text-muted) no-underline focus-ring hover:text-(--text-secondary)"
+    class="back-link doodle-focus-host relative inline-flex min-h-11 items-center gap-2 text-(--text-muted) no-underline hover:text-(--text-secondary) focus-visible:text-(--text-primary)"
   >
     <ArrowLeft
       class="back-link-arrow size-4"
@@ -28,6 +29,7 @@ defineProps<{
       <DoodleStroke shape="wave" class="back-link-underline" />
     </span>
     <slot v-else />
+    <DoodleFocusRing :pad-x="11" :pad-y="0" />
   </NuxtLink>
 </template>
 
@@ -45,8 +47,8 @@ defineProps<{
   color: var(--content-link-coral);
 }
 
-.back-link:hover .back-link-underline,
-.back-link:focus-visible .back-link-underline {
+/* Hover draws the coral wave on 404; keyboard focus uses the ink oval. */
+.back-link:hover .back-link-underline {
   --doodle-offset: 0;
 }
 

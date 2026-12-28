@@ -41,7 +41,7 @@ import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
   z-index: 0;
   width: calc(100% + 8px);
   height: 0.9em;
-  stroke: var(--brutal-yellow);
+  stroke: var(--doodle-yellow);
   stroke-width: 14;
   opacity: 0.82;
   mix-blend-mode: multiply;
@@ -60,7 +60,7 @@ html.dark .post-ai-badge-marker {
   width: 13px;
   height: 11px;
   stroke-width: 2.3;
-  color: var(--brutal-orange);
+  color: var(--doodle-orange);
   transform-origin: 0 100%;
 }
 

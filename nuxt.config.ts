@@ -20,7 +20,7 @@ export default defineNuxtConfig({
     // 站内跳转包在 View Transition 中，动画写在 main.css；减少动态效果时 Nuxt 会跳过。
     viewTransition: true,
     head: {
-      htmlAttrs: { lang: "zh-CN", class: "brutal" },
+      htmlAttrs: { lang: "zh-CN" },
       title: ownerName,
       link: [
         {

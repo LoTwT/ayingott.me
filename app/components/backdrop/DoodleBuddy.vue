@@ -103,14 +103,14 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   width: 100%;
   height: 100%;
   overflow: visible;
-  stroke: var(--brutal-sticker-ink);
+  stroke: var(--doodle-ink);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .body {
-  fill: var(--brutal-yellow);
+  fill: var(--doodle-yellow);
 }
 
 .sprout,
@@ -120,19 +120,19 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 }
 
 .sprout {
-  stroke: var(--brutal-green);
+  stroke: var(--doodle-green);
   stroke-width: 2.8;
 }
 
 .eyes {
-  fill: var(--brutal-sticker-ink);
+  fill: var(--doodle-ink);
   stroke: none;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .cheek {
-  fill: var(--brutal-pink);
+  fill: var(--doodle-pink);
   stroke: none;
   opacity: 0.7;
 }
@@ -151,14 +151,16 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 .speech {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   left: 50%;
-  padding: 4px 10px;
-  border: 2px solid var(--brutal-sticker-ink);
-  border-radius: 14px 14px 14px 4px;
+  padding: 4px 12px;
+  border: 2px solid var(--doodle-ink);
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-card)
+    var(--radius-sm);
   background: var(--surface-elevated);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
   white-space: nowrap;
   rotate: -4deg;
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight } from "@lucide/vue"
 import type { Project } from "~/data/projects"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import ProjectDescriptionText from "~/components/projects/ProjectDescriptionText.vue"
 import ProjectPreview from "~/components/projects/ProjectPreview.vue"
@@ -65,11 +66,12 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
                 target="_blank"
                 rel="noopener noreferrer"
                 :aria-label="`${project.name} · ${link.label}（新标签页打开）`"
-                class="project-link focus-ring"
+                class="project-link doodle-focus-host"
               >
                 {{ link.label }}
                 <ArrowUpRight :size="16" aria-hidden="true" />
                 <DoodleStroke shape="wave" class="link-underline" />
+                <DoodleFocusRing :pad-x="11" :pad-y="0" />
               </a>
             </li>
           </ul>
@@ -101,7 +103,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
 }
 
 .project-preview {
-  --tape-color: var(--brutal-yellow);
+  --tape-color: var(--doodle-yellow);
   --tape-anchor: 4rem;
   --paper-hover-turn: 0.45deg;
   position: relative;
@@ -118,6 +120,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   position: absolute;
   inset: 0;
   border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-none);
   background: var(--project-card-background);
   /* Keep the item cue crisp, then soften the shadow as the card lifts. */
   box-shadow:
@@ -125,7 +128,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
       calc(3px * var(--paper-lift) * var(--paper-lift))
       color-mix(
         in srgb,
-        var(--brutal-shadow)
+        var(--paper-shadow)
           calc(100% - 40% * var(--paper-lift) * var(--paper-lift)),
         transparent
       ),
@@ -133,14 +136,14 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
       calc(6px + 14px * var(--paper-lift)) -4px
       color-mix(
         in srgb,
-        var(--brutal-shadow) calc(var(--paper-lift) * 20%),
+        var(--paper-shadow) calc(var(--paper-lift) * 20%),
         transparent
       );
   transform-origin: var(--tape-anchor) 0;
 }
 
 .project-list-item:nth-child(even) .project-preview {
-  --tape-color: var(--brutal-purple);
+  --tape-color: var(--doodle-purple);
   --tape-anchor: calc(100% - 4rem);
   --paper-hover-turn: -0.35deg;
   transform: rotate(0.5deg);
@@ -227,15 +230,17 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
 .project-category {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.75rem;
   margin-bottom: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
 }
 
 .project-number {
   position: relative;
   isolation: isolate;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .project-number::before {
@@ -270,6 +275,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -317,7 +323,6 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  border-radius: var(--radius-control);
   color: var(--text-primary);
 }
 
@@ -330,8 +335,8 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
   color: var(--content-link-color);
 }
 
-.project-link:hover .link-underline,
-.project-link:focus-visible .link-underline {
+/* Hover draws the colored wave; keyboard focus draws the ink oval. */
+.project-link:hover .link-underline {
   --doodle-offset: 0;
 }
 

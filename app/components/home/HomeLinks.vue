@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FileText, Mail } from "@lucide/vue"
 import githubMarkUrl from "~/assets/icons/github.svg?inline"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import DoodleStroke from "~/components/doodle/DoodleStroke.vue"
 import { burstAround } from "~/utils/doodle-burst"
 import {
@@ -50,7 +51,7 @@ const links = [
             link.openInNewTab ? `${link.label}，在新标签页打开` : link.label
           "
           :title="link.label"
-          class="contact-link wobble-on-hover relative flex size-11 items-center justify-center rounded-(--radius-control) focus-ring"
+          class="contact-link wobble-on-hover doodle-focus-host relative flex size-11 items-center justify-center"
           :class="`contact-link--${link.icon}`"
           @click="burstAround($event.currentTarget as Element)"
         >
@@ -76,6 +77,7 @@ const links = [
             class="contact-link-ring"
             :style="{ rotate: `${index * 120}deg` }"
           />
+          <DoodleFocusRing :pad-x="5" :pad-y="5" />
         </a>
       </li>
     </ul>
@@ -112,8 +114,8 @@ const links = [
   stroke-width: 1.6;
 }
 
-.contact-link:hover .contact-link-ring,
-.contact-link:focus-visible .contact-link-ring {
+/* Hover keeps the colored inner ring; keyboard focus uses the larger outer ink ring. */
+.contact-link:hover .contact-link-ring {
   --doodle-offset: 0;
 }
 

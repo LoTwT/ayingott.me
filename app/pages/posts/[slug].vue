@@ -117,7 +117,7 @@ useSeoMeta({
   >
     <article>
       <header class="post-header">
-        <p class="font-mono text-sm text-(--text-muted)">
+        <p class="font-mono text-sm text-(--text-muted) tabular-nums">
           <time :datetime="article.date">{{ article.date }}</time>
           <template v-if="article.updated">
             · 更新于
@@ -126,13 +126,13 @@ useSeoMeta({
         </p>
         <h1
           ref="postTitle"
-          class="mt-2 font-display text-3xl leading-tight font-medium sm:text-4xl"
+          class="mt-2 font-display text-3xl leading-tight font-medium text-balance sm:text-4xl"
         >
           {{ article.title }}
         </h1>
         <div
           v-if="article.ai || articleTags.length > 0"
-          class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2"
+          class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2"
         >
           <PostAiBadge v-if="article.ai" />
           <PostTagLinks :tags="articleTags" size="regular" />

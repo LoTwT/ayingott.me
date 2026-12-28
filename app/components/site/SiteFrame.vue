@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SiteBackdrop from "~/components/backdrop/SiteBackdrop.vue"
+import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import SiteFooter from "~/components/site/SiteFooter.vue"
 import SiteNavigation from "~/components/site/SiteNavigation.vue"
 import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
@@ -12,9 +13,10 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
     <SiteBackdrop />
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:z-10 focus:bg-(--surface-canvas) focus:p-3"
+      class="doodle-focus-host sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-6 focus:z-50 focus:border-[1.5px] focus:border-(--doodle-ink) focus:bg-(--doodle-yellow) focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-(--doodle-ink) focus:shadow-[2px_2px_0_var(--doodle-ink)] sm:focus:left-10"
     >
       跳到正文
+      <DoodleFocusRing :pad-x="14" :pad-y="10" />
     </a>
     <!-- Keep the rotating theme marks from widening the mobile viewport. -->
     <header class="site-header relative shrink-0 overflow-x-clip">

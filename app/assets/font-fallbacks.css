@@ -1,0 +1,80 @@
+/* Metric-calibrated local fallback faces to minimize FOUT layout shift during web font swap.
+   Measured in Chrome against @ayingott/theme 0.7.0 bundled WOFF2 faces. */
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial"), local("Helvetica Neue");
+  font-style: normal;
+  font-weight: 200 800;
+  size-adjust: 103.23%;
+  ascent-override: 90.09%;
+  descent-override: 26.16%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-02FF, U+1D00-22FF;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  font-style: normal;
+  font-weight: 200 900;
+  size-adjust: 105.49%;
+  ascent-override: 111.57%;
+  descent-override: 29.2%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-02FF, U+1D00-22FF;
+}
+
+@font-face {
+  font-family: "LXGW WenKai Fallback";
+  src:
+    local("PingFangSC-Regular"), local("PingFang SC Regular"),
+    local("HiraginoSansGB-W3"), local("Microsoft YaHei"),
+    local("MicrosoftYaHei");
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 100%;
+  ascent-override: 92.8%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FFF, U+3000-303F, U+3100-312F, U+31A0-31BF, U+31C0-31EF,
+    U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE00-FE0D, U+FE10-FE1F,
+    U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-3FFFF, U+E0100-E01EF;
+}
+
+@font-face {
+  font-family: "LXGW WenKai Fallback";
+  src:
+    local("PingFangSC-Medium"), local("PingFang SC Medium"),
+    local("PingFangSC-Regular"), local("PingFang SC Regular"),
+    local("HiraginoSansGB-W6"), local("HiraginoSansGB-W3"),
+    local("Microsoft YaHei"), local("MicrosoftYaHei");
+  font-style: normal;
+  font-weight: 500;
+  size-adjust: 100%;
+  ascent-override: 92.8%;
+  descent-override: 25.6%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+2E80-2FFF, U+3000-303F, U+3100-312F, U+31A0-31BF, U+31C0-31EF,
+    U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE00-FE0D, U+FE10-FE1F,
+    U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-3FFFF, U+E0100-E01EF;
+}
+
+@layer base {
+  :root {
+    --font-display:
+      "Bricolage Grotesque", "Bricolage Grotesque Fallback",
+      "LXGW WenKai Opt-In", "LXGW WenKai Fallback", system-ui, -apple-system,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-sans:
+      "LXGW WenKai Opt-In", "LXGW WenKai Fallback", system-ui, -apple-system,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-reading:
+      "Literata", "Literata Fallback", "LXGW WenKai Opt-In",
+      "LXGW WenKai Fallback", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --font-mono:
+      "Space Mono", "LXGW WenKai Opt-In", "LXGW WenKai Fallback", ui-monospace,
+      SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  }
+}
