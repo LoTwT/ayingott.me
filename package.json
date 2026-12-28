@@ -13,7 +13,8 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "typecheck": "nuxt typecheck",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck"
+    "test": "node --import ./tests/ts-loader.mjs --test tests/*.test.ts",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "@ayingott/theme": "0.7.0",

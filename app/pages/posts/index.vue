@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import "#build/theme-font-content-subsets.css"
 import { Rss } from "@lucide/vue"
-import { queryCollection, useAsyncData, useHead, useSeoMeta } from "#imports"
+import { queryCollection, useAsyncData } from "#imports"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import PlacedText from "~/components/doodle/PlacedText.vue"
 import PostList from "~/components/posts/PostList.vue"
-import { ownerName, siteOrigin } from "~/utils/profile"
-import { shareCardSeoMeta } from "~/utils/share-card-seo-meta"
+import { usePageSeo } from "~/composables/usePageSeo"
+import { ownerName } from "~/utils/profile"
 
 const { data: posts } = await useAsyncData("posts", () =>
   queryCollection("posts")
@@ -15,24 +15,11 @@ const { data: posts } = await useAsyncData("posts", () =>
     .all(),
 )
 
-const pageTitle = `文章 · ${ownerName}`
-const pageDescription = `${ownerName} 写的文章。`
-const canonicalUrl = `${siteOrigin}/posts`
-
-useHead({ link: [{ rel: "canonical", href: canonicalUrl }] })
-useSeoMeta({
-  title: pageTitle,
-  description: pageDescription,
-  ogType: "website",
-  ogSiteName: ownerName,
-  ogTitle: pageTitle,
-  ogDescription: pageDescription,
-  ogUrl: canonicalUrl,
-  ogLocale: "zh_CN",
-  twitterTitle: pageTitle,
-  twitterDescription: pageDescription,
-  // Generated at build time by modules/content-posts.ts.
-  ...shareCardSeoMeta(`${siteOrigin}/og/posts.png`, pageTitle),
+usePageSeo({
+  title: `文章 · ${ownerName}`,
+  description: `${ownerName} 写的文章。`,
+  path: "/posts",
+  imagePath: "/og/posts.png",
 })
 </script>
 

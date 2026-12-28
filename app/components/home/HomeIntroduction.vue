@@ -5,8 +5,6 @@ import PlacedText from "~/components/doodle/PlacedText.vue"
 import HomeLinks from "~/components/home/HomeLinks.vue"
 import { ownerName } from "~/utils/profile"
 
-// A selection highlight is painted on the text itself and would swing along with it,
-// so the name stays still while any part of it is selected.
 const introductionName = useTemplateRef<HTMLElement>("introductionName")
 const isNameSelected = shallowRef(false)
 
@@ -37,10 +35,9 @@ onBeforeUnmount(() =>
         class="font-display text-4xl leading-tight font-medium sm:text-5xl"
       >
         <PlacedText text="你好，我是 " />
-        <!-- The name is the signature: a highlighter stroke underneath and a small sparkle, drawn once the greeting has landed. -->
         <span
           ref="introductionName"
-          class="introduction-name"
+          class="introduction-name relative isolate inline-block"
           :class="{ 'wobble-on-hover': !isNameSelected }"
         >
           <DoodleStroke shape="marker" class="introduction-name-marker" />
@@ -69,12 +66,6 @@ onBeforeUnmount(() =>
   }
 }
 
-.introduction-name {
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-}
-
 .introduction-name-marker {
   --doodle-offset: 0;
   bottom: 0.02em;
@@ -88,6 +79,11 @@ onBeforeUnmount(() =>
   mix-blend-mode: multiply;
 }
 
+html.dark .introduction-name-marker {
+  opacity: 0.32;
+  mix-blend-mode: normal;
+}
+
 .introduction-name-sparkle {
   --doodle-offset: 0;
   top: -0.12em;
@@ -99,7 +95,6 @@ onBeforeUnmount(() =>
   color: var(--doodle-pink);
 }
 
-/* Limited inline room moves only the flourish above the name, with room to twinkle. */
 @container home-introduction (inline-size < 10em) {
   .introduction-name-sparkle {
     top: -0.45em;
@@ -107,35 +102,15 @@ onBeforeUnmount(() =>
   }
 }
 
-html.dark .introduction-name-marker {
-  opacity: 0.32;
-  mix-blend-mode: normal;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* Hovering the name makes the sparkle twinkle: a quick pop and twist from its corner. */
   .introduction-name:hover .introduction-name-sparkle {
     animation: twinkle 520ms var(--ease-out-soft);
   }
-
   .introduction-name-marker :deep(path) {
     animation: doodle-draw 560ms var(--ease-draw) 600ms both;
   }
-
   .introduction-name-sparkle :deep(path) {
     animation: doodle-draw 300ms var(--ease-draw) 960ms both;
-  }
-}
-
-@keyframes twinkle {
-  30% {
-    scale: 1.35;
-    rotate: 14deg;
-  }
-
-  60% {
-    scale: 0.9;
-    rotate: -6deg;
   }
 }
 </style>

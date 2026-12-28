@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BackdropMotionToggle from "~/components/backdrop/BackdropMotionToggle.vue"
-import SiteBackdrop from "~/components/backdrop/SiteBackdrop.vue"
+import CrayonWallpaper from "~/components/backdrop/CrayonWallpaper.vue"
+import DoodleBuddy from "~/components/backdrop/DoodleBuddy.vue"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import SiteFooter from "~/components/site/SiteFooter.vue"
 import SiteNavigation from "~/components/site/SiteNavigation.vue"
@@ -11,7 +12,12 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
   <div
     class="relative flex min-h-dvh flex-col [--site-footer-height:5rem] [--site-header-height:6rem]"
   >
-    <SiteBackdrop />
+    <div class="pointer-events-none absolute inset-0 -z-10 print:hidden">
+      <CrayonWallpaper />
+    </div>
+    <div class="pointer-events-none absolute inset-0 z-30 print:hidden">
+      <DoodleBuddy />
+    </div>
     <a
       href="#main-content"
       class="doodle-focus-host sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-6 focus:z-50 focus:border-[1.5px] focus:border-(--doodle-ink) focus:bg-(--doodle-yellow) focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-(--doodle-ink) focus:shadow-[2px_2px_0_var(--doodle-ink)] sm:focus:left-10"
@@ -19,13 +25,12 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
       跳到正文
       <DoodleFocusRing :pad-x="14" :pad-y="10" />
     </a>
-    <!-- Keep the rotating theme marks from widening the mobile viewport. -->
+    <!-- Clip rotating theme marks horizontally without clipping vertical overflow. -->
     <header class="site-header relative shrink-0 overflow-x-clip">
-      <div class="site-header-navigation">
+      <div class="site-header-navigation min-w-0 ps-6 sm:ps-10">
         <SiteNavigation />
       </div>
-      <!-- The rightmost icon ends 1.5rem (2.5rem from 640px) from the viewport edge; the 44px hit area extends evenly around it. -->
-      <div class="site-header-controls">
+      <div class="site-header-controls me-3 flex items-center gap-1 sm:me-7">
         <BackdropMotionToggle />
         <ThemeSwitcher />
       </div>
@@ -48,33 +53,13 @@ import ThemeSwitcher from "~/components/theme/ThemeSwitcher.vue"
 }
 
 .site-header-navigation {
-  min-width: 0;
   margin-inline-start: max(0px, calc((100cqi - 48rem) / 2));
-  padding-inline-start: 1.5rem;
 }
 
-.site-header-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-inline-end: 0.75rem;
-}
-
-/* Stack controls vertically on very narrow viewports under large text zoom so navigation stays unclipped. */
 @container (inline-size < 14em) {
   .site-header-controls {
     flex-direction: column;
     gap: 0;
-  }
-}
-
-@media (min-width: 40rem) {
-  .site-header-navigation {
-    padding-inline-start: 2.5rem;
-  }
-
-  .site-header-controls {
-    margin-inline-end: 1.75rem;
   }
 }
 </style>

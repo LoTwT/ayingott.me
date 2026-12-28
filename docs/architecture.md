@@ -33,12 +33,10 @@ Cloudflare 的构建配置与发布步骤见 [发布说明](release.md)。
 | 文件                                                                            | 职责                                                                                                          |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [app/app.vue](../app/app.vue)                                                   | 组合站点框架与当前路由页面                                                                                    |
-| [SiteFrame.vue](../app/components/site/SiteFrame.vue)                           | Header 中的站点导航、背景动效开关与主题按钮、跳到正文入口、背景层、内容栏与页脚组合；默认插槽承载页面         |
-| [SiteBackdrop.vue](../app/components/backdrop/SiteBackdrop.vue)                 | 背景层与前景层：蜡笔墙纸位于页面下方，可点击的蛋蛋位于页面上方                                                |
+| [SiteFrame.vue](../app/components/site/SiteFrame.vue)                           | Header 中的站点导航、背景动效开关与主题按钮、跳到正文入口、背景/前景层、内容栏与页脚组合；默认插槽承载页面    |
 | [BackdropMotionToggle.vue](../app/components/backdrop/BackdropMotionToggle.vue) | 背景动效开关按钮（动态 / 静止状态图标切换与可访问文案）                                                       |
 | [CrayonWallpaper.vue](../app/components/backdrop/CrayonWallpaper.vue)           | 铅笔涂鸦墙纸的漂移、跟随指针的蜡笔上色区域及其游走、滑回、静置与手动静止模式                                  |
-| [wallpaper-tile.ts](../app/components/backdrop/wallpaper-tile.ts)               | 随机生成墙纸图块：撒点、松弛、发牌与跨边缘补画，输出 SVG data URL                                             |
-| [backdrop-shapes.ts](../app/components/backdrop/backdrop-shapes.ts)             | 墙纸用到的十一种手绘图形路径                                                                                  |
+| [wallpaper-tile.ts](../app/components/backdrop/wallpaper-tile.ts)               | 墙纸用到的十一种手绘图形路径及图块生成：撒点、松弛、发牌与跨边缘补画，输出预编码 SVG data URL                 |
 | [DoodleBuddy.vue](../app/components/backdrop/DoodleBuddy.vue)                   | 右下角的定格小人“蛋蛋”：探头、眨眼、挥手，点击时跳起并说话                                                    |
 | [SiteNavigation.vue](../app/components/site/SiteNavigation.vue)                 | “首页”“文章”“作品”导航与当前栏目判断                                                                          |
 | [SiteFooter.vue](../app/components/site/SiteFooter.vue)                         | 页脚文案与呈现，年份读取构建时写入的 `runtimeConfig`                                                          |
@@ -46,14 +44,13 @@ Cloudflare 的构建配置与发布步骤见 [发布说明](release.md)。
 | [ThemeSwitcher.vue](../app/components/theme/ThemeSwitcher.vue)                  | 主题偏好选择与持久化                                                                                          |
 | [pages/index.vue](../app/pages/index.vue)                                       | 组合首页内容，提供正文焦点入口                                                                                |
 | [HomeIntroduction.vue](../app/components/home/HomeIntroduction.vue)             | 组合首屏介绍与图标入口，维护视口高度布局                                                                      |
-| [HomeLinks.vue](../app/components/home/HomeLinks.vue)                           | GitHub、邮箱与简历图标入口及交互                                                                              |
+| [HomeLinks.vue](../app/components/home/HomeLinks.vue)                           | GitHub、邮箱与简历图标入口、点击短线迸发与交互                                                                |
 | [DoodleStroke.vue](../app/components/doodle/DoodleStroke.vue)                   | 手绘笔划的路径库与 SVG 输出，绘制进度由使用处的 `--doodle-offset` 控制                                        |
 | [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue)             | 自适应尺寸的手绘键盘聚焦扁圆（下方起笔顺时针、等粗 2px）                                                      |
 | [PlacedText.vue](../app/components/doodle/PlacedText.vue)                       | 标题逐字落下，同时为读屏软件保留完整文字                                                                      |
-| [doodle-burst.ts](../app/utils/doodle-burst.ts)                                 | 点击图标时在 `<body>` 上迸发的短线                                                                            |
 | [useBackdropMotion.ts](../app/composables/useBackdropMotion.ts)                 | 背景墙纸动态/静止偏好的共享状态、本地存储持久化、跨标签同步与系统动效偏好监听                                 |
-| [useDrawOnView.ts](../app/composables/useDrawOnView.ts)                         | 正文中的手绘笔划在滚动进入视口时画出                                                                          |
-| [utils/profile.ts](../app/utils/profile.ts)                                     | 站点域名、姓名、GitHub 与邮箱地址，供页面与组件共用                                                           |
+| [usePageSeo.ts](../app/composables/usePageSeo.ts)                               | 页面级 canonical、Open Graph、Twitter Card 与 JSON-LD 元信息统一入口                                          |
+| [utils/profile.ts](../app/utils/profile.ts)                                     | 站点域名、姓名、GitHub、邮箱、作品页元信息与 FNV-1a 内容链接分色，供页面、服务端与构建模块共用                |
 | [error.vue](../app/error.vue)                                                   | 404 与其他错误的展示、返回首页入口                                                                            |
 | [pages/posts/](../app/pages/posts/)、[pages/tags/](../app/pages/tags/)          | 文章列表、文章页与标签页的数据获取、SEO 与布局                                                                |
 | [components/posts/](../app/components/posts/)                                   | 文章列表、标签链接、回到顶部、Mermaid 图表与 KaTeX 样式                                                       |
@@ -73,7 +70,7 @@ Header 使用两个网格列为导航与右侧控件组（背景动效开关、�
 
 动效的共享部分集中在 [CSS 入口](../app/assets/main.css)：曲线变量、手绘笔划的基础样式、落下与摆动等关键帧，以及页面切换和主题扩散的 View Transition 规则。[nuxt.config.ts](../nuxt.config.ts) 的 `experimental.viewTransition` 注册 Nuxt 4 的页面过渡插件，`app.viewTransition` 开启全站默认行为，两者均需配置；Header 与 `#main-content` 各自命名，使 Header 不参与过渡。主题切换在 `<html>` 上设置 `data-theme-transition`，扩散期间取消这两个命名，让整页一起显露。各组件只在 scoped 样式中声明自己的位置、颜色与触发条件；子组件内部的 `<path>` 需用 `:deep()` 选中。动效的具体参数与降级行为见 [动效](specs/design.md#动效)。
 
-背景由 `SiteBackdrop` 分成两层：墙纸层在页面内容下方（`z-index: -1`），不接收指针事件；蛋蛋所在的前景层在内容上方，只有蛋蛋本身接收点击。墙纸图块的排布是随机的，只在客户端挂载后生成，避免服务端渲染与客户端水合结果不一致；生成之前不渲染墙纸，否则没有遮罩的图层会显示成实心色块。墙纸的渲染开销按以下方式控制，修改时需保持：
+背景在 `SiteFrame` 中分成两层：墙纸层在页面内容下方（`-z-10`），不接收指针事件；蛋蛋所在的前景层在内容上方（`z-30`），只有蛋蛋本身接收点击。墙纸图块的排布是随机的，只在客户端挂载后生成，避免服务端渲染与客户端水合结果不一致；生成之前不渲染墙纸，否则没有遮罩的图层会显示成实心色块。墙纸的渲染开销按以下方式控制，修改时需保持：
 
 - 漂移用 Web Animations 平移一层比视口宽一个图块、高两个图块的铅笔层，由合成器处理，不触发重绘；不要改回动画 `mask-position`，那会让整屏每帧重绘。
 - 蜡笔色只画在跟随上色区域移动的 400px 方框内。方框按漂移进度与自身位置偏移图块遮罩，并把渐变固定在视口坐标上，使彩色涂鸦与铅笔涂鸦重合；每帧只重绘这个方框。上色区域的坐标只写在方框上，不写在墙纸根元素上，否则会牵连铅笔层每帧重新计算样式并重绘。
@@ -104,12 +101,11 @@ Header 使用两个网格列为导航与右侧控件组（背景动效开关、�
 ## 作品内容与构建
 
 - [data/projects.ts](../app/data/projects.ts) 维护静态类型 `Project` 和按数组顺序展示的正式清单。用途、类别、特点和链接均可省略，不运行 GitHub 请求。
-- [ProjectList.vue](../app/components/projects/ProjectList.vue) 负责列表、空状态和动效；[ProjectPreview.vue](../app/components/projects/ProjectPreview.vue) 支持图片、专属 Vue 组件与缺省字标。新增作品只需配置数据与预览，不修改列表结构。
+- [ProjectList.vue](../app/components/projects/ProjectList.vue) 负责列表、空状态、预览分支（单图、双主题图、专属 Vue 组件与缺省字标）、词组折行和动效。新增作品只需配置数据与预览，不修改列表结构。
 - [useTapedCardMotion.ts](../app/composables/useTapedCardMotion.ts) 为纸卡提供围绕胶带支点的指针跟随；测量固定占位，通过局部 CSS 变量更新姿态，指针离开、系统动效偏好变化与卸载时清理，不触发列表逐帧渲染。
-- 用途介绍是按自然词组切分的字符串数组，空格与标点由数据保留，只维护这一份文本。[ProjectDescriptionText.vue](../app/components/projects/ProjectDescriptionText.vue) 统一提供词组间的断点与真正超长词组的内部折行；不在 SSR 和客户端分别自动分词。内容约定见 [作品页规格](specs/projects.md#实施记录)。
-- Nicole 通过 `ProjectPreview.vue` 的组件分支加载 [NicolePreview.vue](../app/components/projects/NicolePreview.vue)，展示随站点主题切换的静态手写仙灵卡面，和其他作品共用纸框、胶带与指针动效。画稿与导出方式见 [制作记录](../assets/source/nicole-cover/prompt.txt)，早期动画保存在 [Nicole 留档](../assets/archive/nicole/README.md)，不由页面引用。当前行为见 [作品页规格](specs/projects.md#实施记录)。
-- [utils/projects-page.ts](../app/utils/projects-page.ts) 维护作品页标题、描述、路径和分享图地址，供页面 SEO、sitemap 与构建共用。
-- [modules/projects-page.ts](../modules/projects-page.ts) 显式加入预渲染路由，并调用已有分享卡片渲染器生成 `/og/projects.png`。构建使用纯文本页面信息，不导入 Vue 预览组件；不改变文章内容管线。
+- 用途介绍是按自然词组切分的字符串数组，空格与标点由数据保留，只维护这一份文本；`ProjectList.vue` 统一提供词组间的断点与真正超长词组的内部折行，不在 SSR 和客户端分别自动分词。内容约定见 [作品页规格](specs/projects.md#实施记录)。
+- Nicole 通过 `ProjectList.vue` 的 `themed-image` 分支加载明暗双图，展示随站点主题切换的静态手写仙灵卡面，和其他作品共用纸框、胶带与指针动效。画稿与导出方式见 [制作记录](../assets/source/nicole-cover/prompt.txt)，早期动画保存在 [Nicole 留档](../assets/archive/nicole/README.md)，不由页面引用。当前行为见 [作品页规格](specs/projects.md#实施记录)。
+- [utils/profile.ts](../app/utils/profile.ts) 中的 `projectsPage` 维护作品页标题、描述、路径和分享图地址，供页面 SEO、sitemap 与构建共用；[modules/content-posts.ts](../modules/content-posts.ts) 统一将作品路由加入预渲染并批量生成 `/og/projects.png` 等分享卡片。
 
 ## 样式与主题
 
@@ -125,7 +121,7 @@ Header 使用两个网格列为导航与右侧控件组（背景动效开关、�
 
 `@ayingott/theme` 0.7.0 将所有运行时语义变量声明在 `@layer theme` 中。站点通过 [site-palette.css](../app/assets/site-palette.css) 在 `@layer base` 内成对重设 `:root` 与 `.dark` 的语义颜色变量，保留既定的暖米纸/暖炭墨配色，并定义站点自有的手作涂鸦色变量（`--doodle-*` 与 `--paper-shadow`）；同时通过 [font-fallbacks.css](../app/assets/font-fallbacks.css) 声明度量校准后的本地回退字体（`Bricolage Grotesque Fallback`、`Literata Fallback`、`LXGW WenKai Fallback`）以减轻字体切换时的 FOUT/CLS；圆角（`--radius-*`）、间距、阴影（`--shadow-card` / `--shadow-panel`）、动效与阅读排版令牌（含 `--reading-code-font-size`、`scrollbar-thin`）直接沿用主题包 0.7.0。颜色直接使用主题语义变量，如 `--surface-canvas`、`--text-primary`、`--text-secondary`、`--text-muted` 和 `--focus-ring-color`。字体使用 `font-display`、`font-sans`、`font-mono` 等角色，字体文件交给 Vite 构建输出。不手动复制主题或完整字体文件，不引入 `--ayingott-*` 兼容变量。
 
-非导航内容入口的三色笔划由 [content-link-color.ts](../app/utils/content-link-color.ts) 按稳定内容键以 FNV-1a 分配，返回 CSS 色槽变量，SSR 和客户端共用；列表顺序不参与计算。[site-palette.css](../app/assets/site-palette.css) 定义色槽的明暗取值，珊瑚橙复用 `--doodle-orange`。PostList、ProjectList 与作品页收尾的彩色波浪线及首页 HomeLinks 的彩色圆环负责鼠标悬停反馈，始终持有入口配色且不改变文字层级；键盘焦点由 [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue) 按元素实际尺寸绘制 `--text-primary` 手绘扁圆（正文跨行内嵌链接由 [article-content.css](../app/assets/article-content.css) 以纯 CSS 跨行暖黄荧光笔底衬与墨色底线承接），与悬停装饰分层解耦；SiteBackLink 的可选 decorated 样式只为 404 增加彩色波浪线，文字与箭头保持中性。线形、色板与状态规则由 [设计方向](specs/design.md#内容入口配色) 维护；导航使用独立的原 `underline` 和状态规则。
+非导航内容入口的三色笔划由 [profile.ts](../app/utils/profile.ts) 中的 `contentLinkColor` 按稳定内容键以 FNV-1a 分配，返回 CSS 色槽变量，SSR 和客户端共用；列表顺序不参与计算。[site-palette.css](../app/assets/site-palette.css) 定义色槽的明暗取值，珊瑚橙复用 `--doodle-orange`。PostList、ProjectList 与作品页收尾的彩色波浪线及首页 HomeLinks 的彩色圆环负责鼠标悬停反馈，始终持有入口配色且不改变文字层级；键盘焦点由 [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue) 按元素实际尺寸绘制 `--text-primary` 手绘扁圆（正文跨行内嵌链接由 [article-content.css](../app/assets/article-content.css) 以纯 CSS 跨行暖黄荧光笔底衬与墨色底线承接），与悬停装饰分层解耦；SiteBackLink 的可选 decorated 样式只为 404 增加彩色波浪线，文字与箭头保持中性。线形、色板与状态规则由 [设计方向](specs/design.md#内容入口配色) 维护；导航使用独立的原 `underline` 和状态规则。
 
 生产构建通过 Nuxt 自动加载的 [字体子集模块](../modules/theme-font-subsets.ts)，为主题包中的 LXGW WenKai 400、500 字重生成两组 WOFF2 子集，`unicode-range` 互不重叠（`@font-face` 使用与主题包 0.7.0 一致的 `"LXGW WenKai Opt-In"` 别名）：
 
@@ -154,9 +150,7 @@ GitHub 品牌标识使用 [Primer Octicons 的 mark-github](https://github.com/p
 
 ## 站点标识与分享信息
 
-[nuxt.config.ts](../nuxt.config.ts) 注册全站图标、默认标题与 RSS 的 `alternate` 链接；首页的标题、描述、canonical、Open Graph 与 Twitter Card 元信息集中在 [pages/index.vue](../app/pages/index.vue)，随页面预渲染到 HTML。首页元信息使用正式域名 `https://ayingott.me/`，分享图片使用该域名下的绝对地址。文章页、列表页与标签页的分享卡片元信息由 [share-card-seo-meta.ts](../app/utils/share-card-seo-meta.ts) 统一生成。首页同时输出 schema.org `Person` 的 JSON-LD，姓名、域名、GitHub 与邮箱取自 [profile.ts](../app/utils/profile.ts)。页面级文案仅维护一份，普通描述与分享描述共用同一变量；错误页继续独立设置标题和 `noindex, nofollow`。文章页、列表页与标签页的元信息分别在各自页面中设置，文章页另外输出 `BlogPosting` 结构化数据，要求见 [文章发布](specs/articles.md#seo-与分享)。接口约定见 [Nuxt SEO](https://nuxt.com/docs/4.x/getting-started/seo-meta) 与 [Open Graph](https://ogp.me/)。
-
-作品页也使用 [share-card-seo-meta.ts](../app/utils/share-card-seo-meta.ts) 生成分享元信息，元信息随 `/projects` 预渲染输出。
+[nuxt.config.ts](../nuxt.config.ts) 注册全站图标、默认标题与 RSS 的 `alternate` 链接；首页、作品页、文章列表页、文章页与标签页的 canonical、Open Graph、Twitter Card 与 JSON-LD 元信息统一通过 [usePageSeo.ts](../app/composables/usePageSeo.ts) 输出，随页面预渲染到 HTML。首页元信息使用正式域名 `https://ayingott.me/`，分享图片使用该域名下的绝对地址，并输出 schema.org `Person` 的 JSON-LD，姓名、域名、GitHub 与邮箱取自 [profile.ts](../app/utils/profile.ts)。页面级文案仅维护一份，普通描述与分享描述共用同一变量；错误页继续独立设置标题和 `noindex, nofollow`。文章页另外输出 `BlogPosting` 结构化数据，要求见 [文章发布](specs/articles.md#seo-与分享)。接口约定见 [Nuxt SEO](https://nuxt.com/docs/4.x/getting-started/seo-meta) 与 [Open Graph](https://ogp.me/)。
 
 素材的视觉约定见 [设计方向](specs/design.md#站点标识与分享)。文件职责如下：
 

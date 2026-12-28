@@ -1,5 +1,4 @@
-/* Metric-calibrated local fallback faces to minimize FOUT layout shift during web font swap.
-   Measured in Chrome against @ayingott/theme 0.7.0 bundled WOFF2 faces. */
+/* Metric-calibrated local fallback faces to minimize FOUT/CLS during web font swap. */
 @font-face {
   font-family: "Bricolage Grotesque Fallback";
   src: local("Arial"), local("Helvetica Neue");
@@ -63,18 +62,19 @@
 
 @layer base {
   :root {
+    --font-cjk: "LXGW WenKai Opt-In", "LXGW WenKai Fallback";
+    --font-sans-fallback:
+      system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", sans-serif;
     --font-display:
-      "Bricolage Grotesque", "Bricolage Grotesque Fallback",
-      "LXGW WenKai Opt-In", "LXGW WenKai Fallback", system-ui, -apple-system,
-      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    --font-sans:
-      "LXGW WenKai Opt-In", "LXGW WenKai Fallback", system-ui, -apple-system,
-      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      "Bricolage Grotesque", "Bricolage Grotesque Fallback", var(--font-cjk),
+      var(--font-sans-fallback);
+    --font-sans: var(--font-cjk), var(--font-sans-fallback);
     --font-reading:
-      "Literata", "Literata Fallback", "LXGW WenKai Opt-In",
-      "LXGW WenKai Fallback", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+      "Literata", "Literata Fallback", var(--font-cjk), Georgia, "Songti SC",
+      "Noto Serif CJK SC", serif;
     --font-mono:
-      "Space Mono", "LXGW WenKai Opt-In", "LXGW WenKai Fallback", ui-monospace,
-      SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+      "Space Mono", var(--font-cjk), ui-monospace, SFMono-Regular,
+      "Cascadia Mono", Consolas, monospace;
   }
 }

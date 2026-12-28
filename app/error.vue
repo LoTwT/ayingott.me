@@ -7,8 +7,9 @@ import SiteFrame from "~/components/site/SiteFrame.vue"
 import { ownerName } from "~/utils/profile"
 
 const props = defineProps<{ error: NuxtError }>()
+const isNotFound = computed(() => props.error.status === 404)
 const message = computed(() =>
-  props.error.status === 404 ? "这里还没有页面" : "页面暂时无法打开",
+  isNotFound.value ? "这里还没有页面" : "页面暂时无法打开",
 )
 
 useSeoMeta({
@@ -33,13 +34,8 @@ useSeoMeta({
         >
           {{ message }}
         </h1>
-        <SiteBackLink
-          to="/"
-          external
-          :decorated="error.status === 404"
-          class="mt-1"
-        >
-          {{ error.status === 404 ? "回首页看看" : "回到首页" }}
+        <SiteBackLink to="/" external :decorated="isNotFound" class="mt-1">
+          {{ isNotFound ? "回首页看看" : "回到首页" }}
         </SiteBackLink>
       </div>
     </main>

@@ -5,53 +5,50 @@ import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 import { useBackdropMotion } from "~/composables/useBackdropMotion"
 
 const motionOptions = [
-  { value: "animated", label: "动态", icon: Orbit },
-  { value: "static", label: "静止", icon: CircleDot },
+  { value: "animated", icon: Orbit },
+  { value: "static", icon: CircleDot },
 ] as const
-
-const iconTransitionDuration = 560
-let iconTransitionTimeout: number | undefined
-const isTransitioning = shallowRef(false)
 
 const { isStatic, isReady, prefersReducedMotion, toggleBackdropMotion } =
   useBackdropMotion()
-
 const isDisabled = computed(() => !isReady.value || prefersReducedMotion.value)
+const isTransitioning = shallowRef(false)
+let timeout: number | undefined
 
-const buttonTitle = computed(() => {
-  if (!isReady.value) return "背景加载中"
-  if (prefersReducedMotion.value) return "背景：静止，已跟随系统减少动态效果"
-  return isStatic.value ? "背景：静止" : "背景：动态"
-})
+const buttonTitle = computed(() =>
+  !isReady.value
+    ? "背景加载中"
+    : prefersReducedMotion.value
+      ? "背景：静止，已跟随系统减少动态效果"
+      : isStatic.value
+        ? "背景：静止"
+        : "背景：动态",
+)
+const buttonLabel = computed(() =>
+  !isReady.value || prefersReducedMotion.value
+    ? buttonTitle.value
+    : isStatic.value
+      ? "背景：静止，点击切换为动态"
+      : "背景：动态，点击切换为静止",
+)
 
-const buttonLabel = computed(() => {
-  if (!isReady.value) return "背景加载中"
-  if (prefersReducedMotion.value) return "背景：静止，已跟随系统减少动态效果"
-  return isStatic.value
-    ? "背景：静止，点击切换为动态"
-    : "背景：动态，点击切换为静止"
-})
-
-function finishIconTransition() {
-  window.clearTimeout(iconTransitionTimeout)
-  iconTransitionTimeout = undefined
+function finishTransition() {
+  window.clearTimeout(timeout)
+  timeout = undefined
   isTransitioning.value = false
 }
 
 function handleToggle() {
   if (isDisabled.value) return
-  finishIconTransition()
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  finishTransition()
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     isTransitioning.value = true
-    iconTransitionTimeout = window.setTimeout(
-      finishIconTransition,
-      iconTransitionDuration,
-    )
+    timeout = window.setTimeout(finishTransition, 560)
   }
   toggleBackdropMotion()
 }
 
-onBeforeUnmount(() => finishIconTransition())
+onBeforeUnmount(finishTransition)
 </script>
 
 <template>
@@ -71,7 +68,7 @@ onBeforeUnmount(() => finishIconTransition())
         :key="option.value"
         :data-motion-icon="option.value"
         :size="20"
-        class="motion-icon"
+        class="swap-icon motion-icon"
       />
     </span>
     <DoodleFocusRing :pad-x="0" :pad-y="0" />
@@ -79,14 +76,6 @@ onBeforeUnmount(() => finishIconTransition())
 </template>
 
 <style scoped>
-.motion-icon {
-  grid-area: 1 / 1;
-  opacity: 0;
-  rotate: -90deg;
-  scale: 0.4;
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-backdrop-motion="static"])
     .motion-icon[data-motion-icon="animated"],
@@ -105,15 +94,11 @@ onBeforeUnmount(() => finishIconTransition())
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop-motion-button {
+  .backdrop-motion-button,
+  .backdrop-motion-button:hover {
     color: var(--text-muted);
     cursor: default;
   }
-
-  .backdrop-motion-button:hover {
-    color: var(--text-muted);
-  }
-
   .motion-icon[data-motion-icon="static"] {
     opacity: 1;
     rotate: 0deg;
