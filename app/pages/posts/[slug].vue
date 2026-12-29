@@ -2,11 +2,12 @@
 import "#build/theme-font-content-subsets.css"
 import "~/assets/article-content.css"
 import spaceMonoFontUrl from "@ayingott/theme/fonts/space-mono-latin-400-normal.woff2?url"
-import { defineAsyncComponent, useTemplateRef } from "vue"
+import { defineAsyncComponent, shallowRef, useTemplateRef } from "vue"
 import { createError, queryCollection, useAsyncData, useRoute } from "#imports"
 import PostAiBadge from "~/components/posts/PostAiBadge.vue"
 import PostBackToTop from "~/components/posts/PostBackToTop.vue"
 import PostTagLinks from "~/components/posts/PostTagLinks.vue"
+import PostToc from "~/components/posts/PostToc.vue"
 import SiteBackLink from "~/components/site/SiteBackLink.vue"
 import { usePageSeo } from "~/composables/usePageSeo"
 import { ownerName, siteOrigin } from "~/utils/profile"
@@ -16,6 +17,7 @@ const PostKatexStylesheet = defineAsyncComponent(
 )
 const slug = String(useRoute().params.slug)
 const postTitle = useTemplateRef<HTMLHeadingElement>("postTitle")
+const isBackToTopVisible = shallowRef(false)
 
 const { data: post } = await useAsyncData(`post:${slug}`, () =>
   queryCollection("posts").path(`/posts/${slug}`).first(),
@@ -31,6 +33,7 @@ if (!post.value) {
 
 const article = post.value
 const articleTags = article.tags ?? []
+const tocLinks = article.body.toc?.links ?? []
 const containsMath = JSON.stringify(article.body).includes('"katex"')
 const canonicalUrl = `${siteOrigin}${article.path}`
 const imagePath = `/og/posts/${slug}.png`
@@ -85,7 +88,7 @@ usePageSeo({
     tabindex="-1"
     class="flex flex-1 flex-col pt-8 focus:outline-none sm:pt-12"
   >
-    <article>
+    <article class="relative">
       <header class="post-header">
         <p class="font-mono text-sm text-(--text-muted) tabular-nums">
           <time :datetime="article.date">{{ article.date }}</time>
@@ -112,12 +115,16 @@ usePageSeo({
         :value="article"
         class="article-content post-body mt-10"
       />
+      <PostToc :links="tocLinks" :back-to-top-visible="isBackToTopVisible" />
     </article>
     <div class="mt-auto pt-16">
       <SiteBackLink to="/posts">全部文章</SiteBackLink>
     </div>
     <PostKatexStylesheet v-if="containsMath" />
-    <PostBackToTop :observed-title="postTitle" />
+    <PostBackToTop
+      :observed-title="postTitle"
+      @visibility-change="isBackToTopVisible = $event"
+    />
   </main>
 </template>
 

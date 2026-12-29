@@ -19,20 +19,21 @@
   "dependencies": {
     "@ayingott/theme": "0.7.0",
     "@lucide/vue": "1.54.0",
-    "@nuxt/content": "3.16.1",
+    "@nuxt/content": "3.17.1",
+    "@setomi/vue": "0.0.6",
     "katex": "0.16.47",
     "mermaid": "12.1.0",
-    "nuxt": "4.6.0",
-    "nuxt-content-assets": "3.0.1",
+    "nuxt": "4.7.1",
+    "nuxt-content-assets": "3.0.2",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
-    "vue": "3.5.43",
-    "vue-router": "5.4.0"
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
-    "@nuxtjs/color-mode": "4.0.1",
+    "@nuxtjs/color-mode": "4.2.0",
     "@resvg/resvg-js": "2.6.2",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@types/mdast": "4.0.4",
     "@types/subset-font": "2.3.0",
     "image-size": "2.0.4",
@@ -41,12 +42,12 @@
     "oxlint": "1.87.0",
     "satori": "0.47.1",
     "subset-font": "2.9.0",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vue-tsc": "3.3.12",
     "wrangler": "4.149.0",
     "yaml": "2.9.1",
-    "zod": "4.6.5"
+    "zod": "4.6.7"
   },
   "engines": {
     "node": "24.x",

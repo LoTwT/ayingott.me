@@ -4,6 +4,7 @@ import { onBeforeUnmount, shallowRef, watch } from "vue"
 import DoodleFocusRing from "~/components/doodle/DoodleFocusRing.vue"
 
 const props = defineProps<{ observedTitle: HTMLElement | null }>()
+const emit = defineEmits<{ visibilityChange: [visible: boolean] }>()
 const isVisible = shallowRef(false)
 let observer: IntersectionObserver | undefined
 
@@ -13,7 +14,11 @@ watch(
     observer?.disconnect()
     if (!title) return
     observer = new IntersectionObserver(([entry]) => {
-      isVisible.value = !entry!.isIntersecting
+      const next = !entry!.isIntersecting
+      if (isVisible.value !== next) {
+        isVisible.value = next
+        emit("visibilityChange", next)
+      }
     })
     observer.observe(title)
   },
@@ -34,22 +39,26 @@ function scrollToTop() {
 </script>
 
 <template>
-  <button
-    type="button"
-    aria-label="回到顶部"
-    title="回到顶部"
-    :data-visible="isVisible"
-    class="back-to-top doodle-focus-host fixed right-6 bottom-6 z-10 grid size-11 cursor-pointer place-items-center rounded-full text-(--text-secondary) hover:text-(--text-primary) focus-visible:text-(--text-primary) sm:right-10 sm:bottom-10"
-    @click="scrollToTop"
-  >
-    <ArrowUp
-      :size="20"
-      :stroke-width="2"
-      class="back-to-top-arrow"
-      aria-hidden="true"
-    />
-    <DoodleFocusRing :pad-x="0" :pad-y="0" />
-  </button>
+  <ClientOnly>
+    <Teleport to="body">
+      <button
+        type="button"
+        aria-label="回到顶部"
+        title="回到顶部"
+        :data-visible="isVisible"
+        class="back-to-top doodle-focus-host fixed right-6 bottom-6 z-40 grid size-11 cursor-pointer place-items-center rounded-full text-(--text-secondary) hover:text-(--text-primary) focus-visible:text-(--text-primary) sm:right-10 sm:bottom-10 print:hidden"
+        @click="scrollToTop"
+      >
+        <ArrowUp
+          :size="20"
+          :stroke-width="2"
+          class="back-to-top-arrow"
+          aria-hidden="true"
+        />
+        <DoodleFocusRing :pad-x="0" :pad-y="0" />
+      </button>
+    </Teleport>
+  </ClientOnly>
 </template>
 
 <style scoped>
@@ -62,20 +71,26 @@ function scrollToTop() {
   );
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 180ms ease-out,
-    visibility 0s linear 180ms;
 }
 
 .back-to-top[data-visible="true"] {
   opacity: 1;
   visibility: visible;
-  transition:
-    opacity 180ms ease-out,
-    visibility 0s;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .back-to-top {
+    transition:
+      opacity 140ms ease-out,
+      visibility 0s linear 140ms;
+  }
+
+  .back-to-top[data-visible="true"] {
+    transition:
+      opacity 220ms ease-out 80ms,
+      visibility 0s linear 80ms;
+  }
+
   .back-to-top:is(:hover, :focus-visible) .back-to-top-arrow {
     animation: hop 520ms var(--ease-out-soft);
   }

@@ -328,12 +328,18 @@ describe("Historical git bugs -> property tests", () => {
     assert.match(wallpaper, /<template v-if="tileUrl">/)
   })
 
-  test("Bug (nuxt-content-assets@3.0.1.patch): patched client plugin has no type-only runtime import", () => {
+  test("Bug (nuxt-content-assets): client plugin has no type-only runtime import", () => {
     const plugin = read(
       "node_modules/nuxt-content-assets/dist/runtime/plugin.client.js",
     )
     assert.doesNotMatch(plugin, /from\s+["']\.\.\/types["']/)
-    assert.match(plugin, /HMR_EVENT\s*=\s*["']nuxt-content-assets:update["']/)
+    const constants = read(
+      "node_modules/nuxt-content-assets/dist/runtime/constants.js",
+    )
+    assert.match(
+      constants,
+      /HMR_EVENT\s*=\s*["']nuxt-content-assets:update["']/,
+    )
   })
 
   test("Bugs (1f87c5d, 35d924a): dark classSuffix is empty and navigation route matching has no prefix collisions", () => {
