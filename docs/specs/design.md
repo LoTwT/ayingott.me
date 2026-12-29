@@ -73,7 +73,7 @@ Footer 采用一行 `© <年份> Lo`，年份取构建时的年份，与正文�
 
 蛋蛋：
 
-- 黄色身体（`--doodle-yellow`）、`--doodle-ink` 墨线、绿色芽（`--doodle-green`）与粉色腮红（`--doodle-pink`），尺寸 90 × 84px。宽度 1100px 起站在内容栏右侧的视口底边上，左缘距内容栏右边线约 40px；更窄时旋转 90°、缩小到 70%，从视口右缘探出半个身子，距底边 96px。
+- 黄色身体（`--doodle-yellow`）、`--doodle-ink` 墨线、绿色芽（`--doodle-green`）与粉色腮红（`--doodle-pink`），尺寸 90 × 84px。宽度 1280px（`80rem`）起站在内容栏右侧的视口底边上，左缘距内容栏右边线约 40px；更窄时旋转 90°、缩小到 70%，从视口右缘探出半个身子，距底边 10rem（160px），为右下角回到顶部与目录浮钮留出净空。
 - 页面加载 1.2s 后用 900ms 从底边探出头，带轻微过冲；窄屏不播放探头。
 - 线条每 200ms 换一帧抖动，三帧循环，像逐格重描的定格动画。每 4.2s 眨一次眼；每 8s 用三个停顿姿势挥一次右手。
 - 点击时跳一下（520ms），头顶冒出对话气泡，依次说“嗨！”“你好呀”“别戳啦”“♪”，1.6s 后消失。
@@ -175,12 +175,12 @@ Footer 采用一行 `© <年份> Lo`，年份取构建时的年份，与正文�
   - 发布日期：等宽字体 0.875rem、`tabular-nums`、`--text-muted`，有 `updated` 时追加“· 更新于 YYYY-MM-DD”；
   - 标题：在发布日期下方 8px，展示字体，字号与列表页标题相同；
   - 标签：在标题下方 12px，样式与列表页相同，字号为 0.875rem；文章声明 `ai: true` 时，在标签左侧显示与列表页同款的 `AI 执笔` 标识。
-- 正文在头部下方 2.5rem 开始，使用主题的 `--reading-*` 变量：最大行宽 `--reading-measure`，字体 `--reading-font-body`，字号 `--reading-font-size`，行高 `--reading-line-height`，段落间距 `--reading-paragraph-gap`，正文段落启用 `text-wrap: pretty`。
+- 正文在头部下方 2.5rem 开始，使用主题的 `--reading-*` 变量：最大行宽 `--reading-measure`，字体 `--reading-font-body`，字号 `--reading-font-size`，行高 `--reading-line-height`，段落间距 `--reading-paragraph-gap`，正文段落启用 `text-wrap: pretty`。当文章包含至少 3 个二、三级标题时提供文章目录：桌面宽屏（`≥ 1280px`）沿 `<article>` 右侧留白以 `position: sticky`（锚定顶缘于光学偏上 `clamp(6rem, 26dvh, 18rem)`，左缘位于 `<article>` 外侧 `1rem`、距 `65ch` 正文文字约 `80px`，最宽 `15rem` 且不越过主题按钮 `2.5rem` 基准线，底线保留 `≥ 11rem` 安全区避让蛋蛋与回到顶部）呈现零框轻墨目录，仅保留左对齐圆头铅笔刻度（`h2` `16px×2px` / 激活 `22px`、`h3` 内缩 `8px` 且为 `8px×1.5px` / 激活 `14px×2px`，当前节与其所属父级 `h2` 同步使用 `--doodle-orange`）与右侧 `13px/12px` 纯文字（`h3` 同步右缩 `8px` 强化层级；长标题按 `text-wrap: pretty` 自然折行且刻度对齐首行中轴，不做省略截断），底衬采用与回到顶部同款的径向 `--surface-canvas` 羽化纸雾；桌面默认仅显示 `h2`，滚动或点击进入含 `h3` 的章节时以舒缓曲线（`620ms`）平滑展开其下三级并在离开该章时收起（悬停不触发展开/收起）。窄屏（`< 1280px`）在视口右下角通过 `<Teleport to="body">` 提供与回到顶部同款柔边暖纸底的 44 × 44px 目录浮钮（脱离 `#main-content` 层叠上下文，回到顶部出现时先顺滑上移 `3.25rem` 再由回到顶部在下方淡入，退场时先淡出回到顶部再回落，避免重影），点击唤起基于 `@setomi/vue` 按需异步加载的底部纸页抽屉（关闭毛玻璃、沿用 `--surface-canvas` 纸面底色与自适应高度 `detents="['fit']"`）展示全部二、三级标题；抽屉支持下滑拖拽 / 遮罩 / 关闭按钮 / `Esc` 关闭、焦点圈定与关闭后归还焦点。打印时隐藏目录。
 - 文章页主标题与正文二至四级标题启用 `text-wrap: balance`；二、三级标题使用展示字体、500 字重，字号分别为 `--reading-scale-h2` 与 `--reading-scale-h3`，与上文分别相距 2.2em 和 1.8em。
 - 链接使用 `--reading-link` 和 0.2em 偏移的下划线，悬停变为 `--reading-link-hover`。
 - 无序列表使用实心圆点，缩进 1.25em，项间距 0.35em。
 - 行内代码使用 `--reading-font-mono`，字号 `--reading-code-font-size`，背景 `--reading-code-bg`，圆角 `--radius-xs`，内边距 0.1em × 0.35em。
-- 代码块使用等宽字体 0.875rem、行高 1.7，内边距 1rem × 1.25rem，背景 `--surface-elevated`，1px `--border-subtle` 边框，圆角 `--radius-control`，内容过宽时横向滚动并应用主题 `scrollbar-thin`。代码高亮配色见 [文章发布](articles.md#内容能力)。
+- 代码块使用等宽字体 0.875rem、行高 1.7，内边距上下 1rem、左 1.25rem、右 3.25rem（为复制按钮留空），背景 `--surface-elevated`，1px `--border-subtle` 边框，圆角 `--radius-control`，内容过宽时横向滚动并应用主题 `scrollbar-thin`。右上角提供低干扰复制按钮（桌面悬停/聚焦显出，触屏常显），支持 `Copy`/`Check` 图标切换、手绘聚焦扁圆与 `aria-live="polite"` 状态播报。代码高亮配色见 [文章发布](articles.md#内容能力)。
 - 引用左侧为手绘竖线（见 [动效](#文章页动效)），左内边距 1.4em，文字使用 `--reading-fg-muted`。
 - 图片宽度不超过正文栏、保持原始比例，带 1px `--border-subtle` 边框与 `--radius-control` 圆角；图片说明为 0.875rem 的 `--text-muted` 文字，在图片下方 0.5em。
 
@@ -194,7 +194,7 @@ Footer 采用一行 `© <年份> Lo`，年份取构建时的年份，与正文�
 ### 回到顶部
 
 - 只在文章页提供。文章标题滚出视口后显示，标题回到视口内时隐藏；显隐使用 180ms 的透明度过渡，隐藏时不可聚焦。用 `IntersectionObserver` 观察标题，不监听滚动事件。
-- 固定在视口右下角，按钮外缘距视口右缘和下缘 1.5rem，640px 起为 2.5rem，与主题按钮图标的右边线对齐。
+- 固定在视口右下角（通过 `<Teleport to="body">` 脱离 `#main-content` 层叠上下文，打印时隐藏），按钮外缘距视口右缘和下缘 1.5rem，640px 起为 2.5rem，与主题按钮图标的右边线对齐。
 - 采用无描边柔边暖纸底：44 × 44px 的圆形区域，背景以 `--surface-canvas` 径向羽化至透明，无实线边框与投影；桌面留白处呈通透图标质感，手机窄屏压在正文上方时柔和托住箭头避免文字穿透。
 - 内含 Lucide `ArrowUp` 图标（20px、2px 描边），默认 `--text-secondary`，悬停或聚焦变为 `--text-primary` 并触发箭头轻跳；可访问名称与提示文字为“回到顶部”，键盘操作时在 44px 区域内画出 `--text-primary` 手绘扁圆。
 - 点击后平滑滚动到页面顶部，启用“减少动态效果”时直接跳转；随后焦点移到 `#main-content`，不再触发额外滚动。

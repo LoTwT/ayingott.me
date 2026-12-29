@@ -413,4 +413,83 @@ describe("Implicit invariants: formal proofs & counterexample regressions", () =
       extractCssVars(darkOnlyBlock),
     )
   })
+
+  test("I15: ProsePre copy button and PostToc preserve accessibility and Mermaid split", async () => {
+    const prosePre = await readFile(
+      resolve(root, "app/components/content/ProsePre.vue"),
+      "utf8",
+    )
+    assert.match(
+      prosePre,
+      /<PostMermaidDiagram\s+v-if="language === 'mermaid'"/,
+    )
+    assert.match(prosePre, /aria-live="polite"/)
+    assert.match(prosePre, /<DoodleFocusRing/)
+    assert.match(prosePre, /复制代码/)
+    assert.match(prosePre, /已复制/)
+    assert.match(prosePre, /\.replace\(\/\\n\$\/,\s*""\)/)
+    assert.match(
+      prosePre,
+      /previousFocus\?\.focus\(\{\s*preventScroll:\s*true\s*\}\)/,
+    )
+    assert.match(prosePre, /\.code-copy-button:focus-visible/)
+
+    const articleCss = await readFile(
+      resolve(root, "app/assets/article-content.css"),
+      "utf8",
+    )
+    assert.match(articleCss, /width:\s*max-content;/)
+    assert.match(articleCss, /min-width:\s*100%;/)
+    assert.match(articleCss, /padding:\s*1rem 3\.25rem 1rem 1\.25rem;/)
+
+    const postToc = await readFile(
+      resolve(root, "app/components/posts/PostToc.vue"),
+      "utf8",
+    )
+    assert.match(postToc, /flatLinks\.value\.length >= 3/)
+    assert.match(postToc, /aria-label="文章目录"/)
+    assert.match(postToc, /aria-current=/)
+    assert.match(postToc, /data-shifted/)
+    assert.match(postToc, /:inert=/)
+    assert.match(postToc, /max\(6rem,/)
+    assert.match(postToc, /<Teleport\s+to="body">/)
+    assert.match(postToc, /defineAsyncComponent/)
+    assert.match(postToc, /<DoodleFocusRing/)
+
+    const postTocSheet = await readFile(
+      resolve(root, "app/components/posts/PostTocSheet.vue"),
+      "utf8",
+    )
+    assert.match(postTocSheet, /from "@setomi\/vue"/)
+    assert.match(postTocSheet, /label="文章目录"/)
+    assert.match(postTocSheet, /:grabber="false"/)
+    assert.match(postTocSheet, /:frosted="false"/)
+    assert.match(postTocSheet, /background="var\(--surface-canvas\)"/)
+    assert.match(postTocSheet, /<DoodleFocusRing/)
+
+    // Keep comments in app/ in English across HTML, block, and line comments to avoid site font subset bloat.
+    const cjkOrPunct = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/
+    const commentRegex = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:\\])\/\/.*/g
+    for (const [name, src] of [
+      ["ProsePre.vue", prosePre],
+      ["PostToc.vue", postToc],
+      ["PostTocSheet.vue", postTocSheet],
+    ] as const) {
+      const comments = src.match(commentRegex) ?? []
+      for (const comment of comments) {
+        assert.doesNotMatch(
+          comment,
+          cjkOrPunct,
+          `Chinese characters in ${name} comment bloat site font subset: ${comment}`,
+        )
+      }
+    }
+
+    const buddy = await readFile(
+      resolve(root, "app/components/backdrop/DoodleBuddy.vue"),
+      "utf8",
+    )
+    assert.match(buddy, /@media\s*\(width\s*<\s*80rem\)/)
+    assert.match(buddy, /bottom:\s*10rem;/)
+  })
 })

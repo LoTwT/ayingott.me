@@ -91,11 +91,11 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   left: calc(50% + 24rem + 40px);
 }
 
-@media (width < 1100px) {
+@media (width < 80rem) {
   .buddy {
     left: auto;
     right: -22px;
-    bottom: 96px;
+    bottom: 10rem;
     rotate: -90deg;
     scale: 0.7;
     transform-origin: center;
@@ -206,7 +206,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (width < 1100px) {
+@media (prefers-reduced-motion: no-preference) and (width < 80rem) {
   .buddy {
     animation: none;
   }

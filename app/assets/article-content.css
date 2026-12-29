@@ -24,6 +24,7 @@
     font-weight: 500;
     line-height: 1.3;
     text-wrap: balance;
+    scroll-margin-top: 2rem;
 
     & > a {
       position: relative;
@@ -152,13 +153,24 @@
 
   pre {
     overflow-x: auto;
-    padding: 1rem 1.25rem;
+    padding: 1rem 3.25rem 1rem 1.25rem;
     border-radius: var(--radius-control);
     font-family: var(--reading-font-mono);
     font-size: 0.875rem;
     line-height: 1.7;
     background: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
+
+    &:has(> code) {
+      padding: 0;
+
+      & > code {
+        display: block;
+        width: max-content;
+        min-width: 100%;
+        padding: 1rem 3.25rem 1rem 1.25rem;
+      }
+    }
   }
 
   blockquote {

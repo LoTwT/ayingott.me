@@ -6,8 +6,6 @@
 
 精确依赖、pnpm 版本和命令以 [package.json](../package.json) 为准，Node 版本由 [.node-version](../.node-version) 固定。直接依赖使用精确版本，通过 `pnpm install --frozen-lockfile` 安装，然后运行 `pnpm dev` 启动开发服务。
 
-[patches/](../patches/) 中的补丁由 `pnpm-workspace.yaml` 的 `patchedDependencies` 声明，安装时自动应用。当前只有 `nuxt-content-assets@3.0.1` 一个：该版本的开发期客户端插件从只有类型声明的 `../types` 导入常量，会使开发服务下的页面无法水合。升级该模块后，如果新版本已修复，删除补丁与对应声明。
-
 ## 编码约定
 
 - Vue 组件使用 Composition API 和 `<script setup lang="ts">`，组件职责与样式边界遵循 [架构说明](architecture.md)。

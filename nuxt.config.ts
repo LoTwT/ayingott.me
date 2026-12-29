@@ -100,16 +100,21 @@ export default defineNuxtConfig({
   },
   hooks: {
     "build:manifest"(manifest) {
-      const key = "components/posts/PostKatexStylesheet.vue"
-      const entry = manifest[key]
-      if (!entry) {
-        throw new Error(
-          `构建清单中没有 ${key}，请同步更新 nuxt.config.ts 中的键名`,
-        )
-      }
-      for (const k of [key, ...(entry.css ?? [])]) {
-        const res = manifest[k]
-        if (res) res.prefetch = false
+      const lazyKeys = [
+        "components/posts/PostKatexStylesheet.vue",
+        "components/posts/PostTocSheet.vue",
+      ]
+      for (const key of lazyKeys) {
+        const entry = manifest[key]
+        if (!entry) {
+          throw new Error(
+            `构建清单中没有 ${key}，请同步更新 nuxt.config.ts 中的键名`,
+          )
+        }
+        for (const k of [key, ...(entry.css ?? [])]) {
+          const res = manifest[k]
+          if (res) res.prefetch = false
+        }
       }
     },
   },
