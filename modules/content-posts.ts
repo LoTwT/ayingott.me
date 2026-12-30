@@ -299,16 +299,19 @@ export default defineNuxtModule({
     ].toSorted()
     if (!nuxt.options.dev && !Reflect.get(nuxt.options, "_prepare")) {
       nuxt.hook("nitro:build:public-assets", async (nitro) => {
-        const byline = `${ownerName} · ${new URL(siteOrigin).host}`
+        const siteHost = new URL(siteOrigin).host
         const pub = nitro.options.output.publicDir
         const jobs: { out: string; content: ShareCardContent }[] = [
           ...posts.map((p) => ({
             out: join(pub, "og/posts", `${p.slug}.png`),
             content: {
-              byline,
+              kind: "article" as const,
+              ownerName,
+              siteHost,
               title: p.frontmatter.title,
-              footnote: p.frontmatter.date,
-              footnoteKind: "date" as const,
+              date: p.frontmatter.date,
+              tags: p.frontmatter.tags,
+              ai: p.frontmatter.ai,
               imagePath: p.frontmatter.image
                 ? resolve(
                     contentDir,
@@ -322,30 +325,33 @@ export default defineNuxtModule({
           {
             out: join(pub, "og/posts.png"),
             content: {
-              byline,
+              kind: "cover",
+              ownerName,
+              siteHost,
               title: "文章",
-              footnote: describeCount(posts.length),
-              footnoteKind: "text",
+              subtitle: describeCount(posts.length),
             },
           },
           {
             out: join(pub, projectsPage.shareImagePath),
             content: {
-              byline,
+              kind: "cover",
+              ownerName,
+              siteHost,
               title: projectsPage.title,
-              footnote: projectsPage.description,
-              footnoteKind: "text",
+              subtitle: projectsPage.description,
             },
           },
           ...tags.map((tag) => ({
             out: join(pub, "og/tags", `${tag}.png`),
             content: {
-              byline,
+              kind: "cover" as const,
+              ownerName,
+              siteHost,
               title: `#${tag}`,
-              footnote: describeCount(
+              subtitle: describeCount(
                 posts.filter((p) => p.frontmatter.tags?.includes(tag)).length,
               ),
-              footnoteKind: "text" as const,
             },
           })),
         ]
