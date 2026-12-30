@@ -18,10 +18,20 @@ import {
 } from "../app/components/backdrop/wallpaper-tile.ts"
 import { resolveStorageBackdropMotion } from "../app/composables/useBackdropMotion.ts"
 import { computeTapedCardPose } from "../app/composables/useTapedCardMotion.ts"
+import { imageSize } from "image-size"
 import {
   isExistingCalendarDate,
   validateContentPosts,
 } from "../modules/content-posts.ts"
+import {
+  balanceTitleLines,
+  chooseArticleFontSize,
+  fitVisibleTags,
+  renderShareCards,
+  shareCardHeight,
+  shareCardWidth,
+  visualWidthUnits,
+} from "../modules/share-cards/render-share-card.ts"
 import { formatUnicodeRanges } from "../modules/theme-font-subsets.ts"
 import { escapeXml, formatRfc822Date } from "../server/routes/feed.xml.ts"
 
@@ -491,5 +501,172 @@ describe("Implicit invariants: formal proofs & counterexample regressions", () =
     )
     assert.match(buddy, /@media\s*\(width\s*<\s*80rem\)/)
     assert.match(buddy, /bottom:\s*10rem;/)
+  })
+
+  test("I16: share-card wrapping, tag budget, and PNG rendering hold across article and cover variants", async () => {
+    const noStart = new Set("，。、：；！？）”’」』》】.,:;!?)]")
+    const noEnd = new Set("（“‘「『《【([")
+
+    // 14-char title fits on one 68px line across the 1020px full-width column.
+    const single = balanceTitleLines(
+      "人们正在为亲自参与的过程付费",
+      1020,
+      chooseArticleFontSize("人们正在为亲自参与的过程付费", false),
+      3,
+    )
+    assert.deepEqual(single, ["人们正在为亲自参与的过程付费"])
+
+    // Long title breaks cleanly at Chinese colon with no punctuation at line start/end violations.
+    const longTitle = "从纯静态预渲染到零运行时脚本：重新梳理内容管线与字体子集"
+    const wrapped = balanceTitleLines(
+      longTitle,
+      1020,
+      chooseArticleFontSize(longTitle, false),
+      3,
+    )
+    assert.equal(wrapped.length, 2)
+    assert.equal(wrapped.join(""), longTitle)
+    assert.equal(wrapped[0], "从纯静态预渲染到零运行时脚本：")
+    assert.equal(wrapped[1], "重新梳理内容管线与字体子集")
+
+    // Over-wide ASCII path / URL / wide uppercase / kinsoku overflow titles strictly obey maxUnits & maxLines.
+    const hardCases: readonly [string, number, number, number][] = [
+      [
+        "排查 content/posts/ai-subscription-and-gacha/index.md 缓存",
+        564,
+        44,
+        4,
+      ],
+      [
+        "https://ayingott.me/posts/ai-subscription-and-gacha-very-long-slug-without-spaces-at-all",
+        564,
+        44,
+        4,
+      ],
+      ["Measuring Wide Glyphs: WWWW MMMM QQQQ OOOO", 564, 48, 4],
+      [
+        "一二三四五六七八九十一二三四五六七八九十，一二三四五六七八九十一二三四五六七八九十《一二三四五六七八九十一二三四五六七八九十一二三四五",
+        1020,
+        48,
+        3,
+      ],
+      [
+        "这是一段故意写得特别特别长用来测试三行以上截断兜底逻辑而且末尾带有逗号、顿号与冒号的极端标题测试样例继续拉长确保触发省略号截断",
+        564,
+        44,
+        3,
+      ],
+      ["单行超长截断测试一二三四五六七八九十一二三四五", 564, 48, 1],
+    ]
+    for (const [text, widthPx, fontSize, maxLines] of hardCases) {
+      const lines = balanceTitleLines(text, widthPx, fontSize, maxLines)
+      const maxUnits = (widthPx * 0.96) / fontSize
+      assert.ok(
+        lines.length >= 1 && lines.length <= maxLines,
+        `Line count out of bounds for ${text}: ${lines.length}`,
+      )
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]!
+        assert.ok(
+          visualWidthUnits(line) <= maxUnits + 0.05,
+          `Line exceeds maxUnits (${visualWidthUnits(line).toFixed(2)} > ${maxUnits.toFixed(2)}): ${line}`,
+        )
+        if (i > 0) {
+          assert.ok(
+            !noStart.has(line[0]!),
+            `Forbidden leading punctuation on line ${i}: ${line}`,
+          )
+        }
+        if (i < lines.length - 1) {
+          assert.ok(
+            !noEnd.has(line[line.length - 1]!),
+            `Forbidden trailing punctuation on line ${i}: ${line}`,
+          )
+        }
+      }
+      const last = lines[lines.length - 1]!
+      if (last.endsWith("…")) {
+        assert.doesNotMatch(
+          last,
+          /[，。、：；！？（“‘「『《【.,:;!?([\s]…$/,
+          `Stray punctuation before ellipsis: ${last}`,
+        )
+      }
+    }
+
+    // Tag budget never exceeds 3 visible tags, conserves count, and never emits an orphan +N without a tag.
+    const wideTags = fitVisibleTags(
+      ["nuxt", "performance", "fonts", "css", "ssg"],
+      620,
+    )
+    assert.deepEqual(wideTags.shown, ["nuxt", "performance", "fonts"])
+    assert.equal(wideTags.extra, 2)
+
+    const narrowTags = fitVisibleTags(
+      ["nuxt", "satori", "design", "svg"],
+      240,
+      20,
+      14,
+    )
+    assert.deepEqual(narrowTags.shown, ["nuxt", "satori"])
+    assert.equal(narrowTags.extra, 2)
+
+    const longFirst = fitVisibleTags(
+      ["cloudflare-pages-static-prerendering", "css"],
+      220,
+      20,
+      14,
+    )
+    assert.equal(longFirst.shown.length, 1)
+    assert.match(longFirst.shown[0]!, /…$/)
+    assert.equal(longFirst.extra, 1)
+
+    const zeroBudget = fitVisibleTags(["ai", "nuxt"], 0)
+    assert.deepEqual(zeroBudget, { shown: [], extra: 0 })
+
+    const tinyBudget = fitVisibleTags(["cloudflare-pages"], 40, 20, 14)
+    assert.deepEqual(tinyBudget, { shown: [], extra: 0 })
+
+    // End-to-end render across article (no-image + AI + tags), article (with-image), and cover variants.
+    const pngs = await renderShareCards(
+      [
+        {
+          kind: "article",
+          ownerName: "Lo",
+          siteHost: "ayingott.me",
+          title: "人们正在为亲自参与的过程付费",
+          date: "2026-12-03",
+          tags: ["ai", "game", "essay"],
+          ai: true,
+        },
+        {
+          kind: "article",
+          ownerName: "Lo",
+          siteHost: "ayingott.me",
+          title: "给 Nicole 重绘一张会呼吸的明暗双色封面",
+          date: "2026-11-18",
+          tags: ["design", "illustration"],
+          imagePath: resolve(
+            root,
+            "assets/archive/nicole/nicole-floating-still.png",
+          ),
+        },
+        {
+          kind: "cover",
+          ownerName: "Lo",
+          siteHost: "ayingott.me",
+          title: "#design-system",
+          subtitle: "共 4 篇文章",
+        },
+      ],
+      { cache: false },
+    )
+    assert.equal(pngs.length, 3)
+    for (const png of pngs) {
+      const dim = imageSize(png)
+      assert.equal(dim.type, "png")
+      assert.equal(dim.width, shareCardWidth)
+      assert.equal(dim.height, shareCardHeight)
+    }
   })
 })
