@@ -13,6 +13,7 @@ const { data: posts } = await useAsyncData(`tag:${tag}`, async () =>
     await queryCollection("posts")
       .select("path", "title", "date", "tags", "ai")
       .order("date", "DESC")
+      .order("path", "ASC")
       .all()
   ).filter((post) => post.tags?.includes(tag)),
 )

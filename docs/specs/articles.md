@@ -75,13 +75,13 @@ Content 的集合 schema 不能当作校验：缺少必填字段可能写成 `NU
 
 ## 路由与数据获取
 
-| 路由            | 内容                            |
-| --------------- | ------------------------------- |
-| `/posts`        | 全部文章，按 `date` 倒序        |
-| `/posts/<slug>` | 文章页                          |
-| `/tags/<tag>`   | 含该标签的文章，按 `date` 倒序  |
-| `/feed.xml`     | RSS，只含标题、摘要、日期与链接 |
-| `/sitemap.xml`  | 首页、`/posts`、文章页与标签页  |
+| 路由            | 内容                                        |
+| --------------- | ------------------------------------------- |
+| `/posts`        | 全部文章，按 `date` 倒序、`path` 升序       |
+| `/posts/<slug>` | 文章页                                      |
+| `/tags/<tag>`   | 含该标签的文章，按 `date` 倒序、`path` 升序 |
+| `/feed.xml`     | RSS，只含标题、摘要、日期与链接             |
+| `/sitemap.xml`  | 首页、`/posts`、`/projects`、文章页与标签页 |
 
 - 所有页面都预渲染。`queryCollection` 只在 `useAsyncData` 中调用，key 为 `posts`、`post:<slug>`、`tag:<tag>`，不在客户端额外查询；这样页面间导航只读取 `_payload.json`，不会加载 Content 的 WASM SQLite。
 - 构建用 Node 自带的 `node:sqlite`（`content.experimental.sqliteConnector: "native"`）。
@@ -96,7 +96,7 @@ Content 的集合 schema 不能当作校验：缺少必填字段可能写成 `NU
   - 文章页：`/og/posts/<slug>.png`，同时作为 JSON-LD 的 `image`。卡片包含首页同款署名、自适应均衡折行的标题、发布日期，以及可选的 `AI 执笔` 标识与纯文字 `#tag`；填写 `image` 时图片合成在右侧。
   - 列表页：`/og/posts.png`、标签页：`/og/tags/<tag>.png`、作品页：`/og/projects.png` 使用同家族大字号封面变体，底部为篇数或作品页短介绍。
   - 版式见 [设计方向](design.md#内容分享卡片)；首页使用站点的 `og-image.png`。
-- 卡片由 [渲染模块](../../modules/share-cards/render-share-card.ts) 用 `satori` 排版、`@resvg/resvg-js` 转为 PNG。satori 不支持 WOFF2 与可变字体，因此按每批未命中缓存的卡片合并从主题字体子集化出 TrueType，并固定 Bricolage Grotesque 的可变轴；构建缓存同时校验字体、模板源码与内容哈希。卡片只在生产构建中生成。
+- 卡片由 [渲染模块](../../modules/share-cards/render-share-card.ts) 用 `satori` 排版、`@resvg/resvg-js` 转为 PNG。satori 不支持 WOFF2 与可变字体，因此按每批未命中缓存的卡片合并从主题字体子集化出 TrueType，并固定 Source Sans 3 与 Paper Mono 的可变轴；构建缓存同时校验字体、模板源码与内容哈希。卡片只在生产构建中生成。
 
 ## 字体
 
@@ -109,5 +109,5 @@ Content 的集合 schema 不能当作校验：缺少必填字段可能写成 `NU
 
 - 400、500 字重都收录全部字符，不按字重细分，以免漏字。
 - 内容子集必须在主题完整字库之后声明，因此这三类页面的样式以 `<link>` 引入而不内联，见 [架构说明](../architecture.md#文章内容管线)。
-- 文章页预加载 Space Mono 400，避免行内代码换用该字体后段落重新换行造成布局偏移。
+- 文章页预加载 Paper Mono，避免行内代码换用该字体后段落重新换行造成布局偏移。
 - 任何页面都不应请求完整字库。内容子集任一字重超过 400KB 时，构建会警告，届时改为按页面生成子集；单篇文章本身就超出时，文章正文停用 LXGW。

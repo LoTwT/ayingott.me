@@ -81,10 +81,10 @@ const resolveFont = (name: string) =>
   fileURLToPath(import.meta.resolve(`@ayingott/theme/fonts/${name}`))
 
 const fontPaths = {
-  bricolage: resolveFont("bricolage-grotesque-latin-opsz-wght-normal.woff2"),
+  sourceSans3: resolveFont("source-sans-3-latin-wght-normal.woff2"),
   wenKai400: resolveFont("lxgw-wenkai-400-normal.woff2"),
   wenKai500: resolveFont("lxgw-wenkai-500-normal.woff2"),
-  spaceMono: resolveFont("space-mono-latin-400-normal.woff2"),
+  paperMono: resolveFont("paper-mono-latin-wght-normal.woff2"),
 } as const
 
 const selfPath = fileURLToPath(import.meta.url)
@@ -541,39 +541,42 @@ async function buildBatchFonts(cards: readonly ShareCardContent[]) {
   const hasAi = cards.some((c) => c.kind === "article" && c.ai)
   const allTitles = `${articleTitles}${coverTitles}…`
 
-  const [b400, b500, b600, b700, wk400, wk500, mono400] = await Promise.all([
-    subsetCardFont(fontPaths.bricolage, `${hosts}${subtitles}`, {
-      wght: 400,
-      opsz: 28,
-    }),
-    subsetCardFont(fontPaths.bricolage, `${articleTitles}…`, {
-      wght: 500,
-      opsz: 64,
-    }),
-    subsetCardFont(fontPaths.bricolage, `${coverTitles}…`, {
-      wght: 600,
-      opsz: 84,
-    }),
-    subsetCardFont(fontPaths.bricolage, owners, {
-      wght: 700,
-      opsz: 48,
-    }),
-    subsetCardFont(fontPaths.wenKai400, `${subtitles}${articleMeta}…`),
-    subsetCardFont(
-      fontPaths.wenKai500,
-      `${allTitles}${owners}${hasAi ? "AI 执笔" : ""}`,
-    ),
-    subsetCardFont(fontPaths.spaceMono, `${articleMeta}+0123456789…`),
-  ])
+  const [ss400, ss500, ss600, ss700, wk400, wk500, mono400, mono500] =
+    await Promise.all([
+      subsetCardFont(fontPaths.sourceSans3, `${hosts}${subtitles}`, {
+        wght: 400,
+      }),
+      subsetCardFont(fontPaths.sourceSans3, `${articleTitles}…`, {
+        wght: 500,
+      }),
+      subsetCardFont(fontPaths.sourceSans3, `${coverTitles}…`, {
+        wght: 600,
+      }),
+      subsetCardFont(fontPaths.sourceSans3, owners, {
+        wght: 700,
+      }),
+      subsetCardFont(fontPaths.wenKai400, `${subtitles}${articleMeta}…`),
+      subsetCardFont(
+        fontPaths.wenKai500,
+        `${allTitles}${owners}${hasAi ? "AI 执笔" : ""}`,
+      ),
+      subsetCardFont(fontPaths.paperMono, `${articleMeta}+0123456789…`, {
+        wght: 400,
+      }),
+      subsetCardFont(fontPaths.paperMono, hasAi ? "AI " : " ", {
+        wght: 500,
+      }),
+    ])
 
   const fonts: SatoriFont[] = [
-    { name: "Bricolage Grotesque", weight: 400, data: b400 },
-    { name: "Bricolage Grotesque", weight: 500, data: b500 },
-    { name: "Bricolage Grotesque", weight: 600, data: b600 },
-    { name: "Bricolage Grotesque", weight: 700, data: b700 },
+    { name: "Source Sans 3", weight: 400, data: ss400 },
+    { name: "Source Sans 3", weight: 500, data: ss500 },
+    { name: "Source Sans 3", weight: 600, data: ss600 },
+    { name: "Source Sans 3", weight: 700, data: ss700 },
     { name: "LXGW WenKai", weight: 400, data: wk400 },
     { name: "LXGW WenKai", weight: 500, data: wk500 },
-    { name: "Space Mono", weight: 400, data: mono400 },
+    { name: "Paper Mono", weight: 400, data: mono400 },
+    { name: "Paper Mono", weight: 500, data: mono500 },
   ]
   return fonts
 }
@@ -607,7 +610,7 @@ function renderBrandHeader(ownerName: string, siteHost: string) {
         h(
           "span",
           {
-            fontFamily: "Bricolage Grotesque, LXGW WenKai",
+            fontFamily: "Source Sans 3, LXGW WenKai",
             fontWeight: 700,
             fontSize: size,
             lineHeight: 1,
@@ -633,7 +636,7 @@ function renderBrandHeader(ownerName: string, siteHost: string) {
     h(
       "span",
       {
-        fontFamily: "Bricolage Grotesque",
+        fontFamily: "Source Sans 3",
         fontWeight: 400,
         fontSize: Math.round(size * 0.8),
         color: palette.muted,
@@ -673,7 +676,7 @@ function renderAiBadge(fontSize: number) {
         "span",
         {
           position: "relative",
-          fontFamily: "Space Mono, LXGW WenKai",
+          fontFamily: "Paper Mono, LXGW WenKai",
           fontWeight: 500,
           fontSize,
           lineHeight: 1.15,
@@ -725,7 +728,7 @@ function renderArticleMeta(
     h(
       "span",
       {
-        fontFamily: "Space Mono",
+        fontFamily: "Paper Mono",
         fontWeight: 400,
         fontSize,
         color: palette.muted,
@@ -740,7 +743,7 @@ function renderArticleMeta(
               h(
                 "span",
                 {
-                  fontFamily: "Space Mono, LXGW WenKai",
+                  fontFamily: "Paper Mono, LXGW WenKai",
                   fontWeight: 400,
                   fontSize,
                   color: palette.muted,
@@ -753,7 +756,7 @@ function renderArticleMeta(
                   h(
                     "span",
                     {
-                      fontFamily: "Space Mono",
+                      fontFamily: "Paper Mono",
                       fontWeight: 400,
                       fontSize: fontSize - 2,
                       color: palette.muted,
@@ -968,7 +971,7 @@ async function renderOne(
         h(
           "div",
           {
-            fontFamily: "Bricolage Grotesque, LXGW WenKai",
+            fontFamily: "Source Sans 3, LXGW WenKai",
             fontWeight: 600,
             fontSize: titlePx,
             lineHeight: 1.12,
@@ -983,7 +986,7 @@ async function renderOne(
         h(
           "div",
           {
-            fontFamily: "LXGW WenKai, Bricolage Grotesque",
+            fontFamily: "Source Sans 3, LXGW WenKai",
             fontWeight: 400,
             fontSize: 28,
             color: palette.muted,
@@ -1028,7 +1031,7 @@ async function renderOne(
             h(
               "div",
               {
-                fontFamily: "Bricolage Grotesque, LXGW WenKai",
+                fontFamily: "Source Sans 3, LXGW WenKai",
                 fontWeight: 500,
                 fontSize: titlePx,
                 lineHeight: 1.24,

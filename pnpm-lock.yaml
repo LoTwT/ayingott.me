@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@ayingott/theme':
-        specifier: 0.7.0
-        version: 0.7.0(tailwindcss@4.3.5)
+        specifier: 0.8.0
+        version: 0.8.0(tailwindcss@4.3.5)
       '@lucide/vue':
         specifier: 1.54.0
         version: 1.54.0(vue@3.5.48(typescript@6.0.3))
@@ -108,8 +108,8 @@ packages:
     peerDependencies:
       '@types/json-schema': ^7.0.15
 
-  '@ayingott/theme@0.7.0':
-    resolution: {integrity: sha512-1osxLARzpmWc6EK45f5VkjSgyeomOu14jPkimlgQohLyzlL0Db/VdhNzb25AAREDJHqXqyTzAcUDX7KvcXwqCg==}
+  '@ayingott/theme@0.8.0':
+    resolution: {integrity: sha512-jBvwH/HZe5RgBnsRkGcvXAlqkeqQSheJZEdEDgVy9+IePfCKPFm+7o015etw+xhTdq45fhqmnNMJPmID3i5UwQ==}
     peerDependencies:
       tailwindcss: ^4.0.0
 
@@ -5405,7 +5405,7 @@ snapshots:
       '@types/json-schema': 7.0.15
       js-yaml: 4.3.2
 
-  '@ayingott/theme@0.7.0(tailwindcss@4.3.5)':
+  '@ayingott/theme@0.8.0(tailwindcss@4.3.5)':
     dependencies:
       tailwindcss: 4.3.5
 

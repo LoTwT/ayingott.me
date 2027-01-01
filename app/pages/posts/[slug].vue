@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "#build/theme-font-content-subsets.css"
 import "~/assets/article-content.css"
-import spaceMonoFontUrl from "@ayingott/theme/fonts/space-mono-latin-400-normal.woff2?url"
+import paperMonoFontUrl from "@ayingott/theme/fonts/paper-mono-latin-wght-normal.woff2?url"
 import { defineAsyncComponent, shallowRef, useTemplateRef } from "vue"
 import { createError, queryCollection, useAsyncData, useRoute } from "#imports"
 import PostAiBadge from "~/components/posts/PostAiBadge.vue"
@@ -57,7 +57,7 @@ usePageSeo({
           rel: "preload",
           as: "font",
           type: "font/woff2",
-          href: spaceMonoFontUrl,
+          href: paperMonoFontUrl,
           crossorigin: "anonymous",
         },
       ] as const)

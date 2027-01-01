@@ -119,11 +119,11 @@ Header 使用两个网格列为导航与右侧控件组（背景动效开关、�
 @import "./font-fallbacks.css";
 ```
 
-`@ayingott/theme` 0.7.0 将所有运行时语义变量声明在 `@layer theme` 中。站点通过 [site-palette.css](../app/assets/site-palette.css) 在 `@layer base` 内成对重设 `:root` 与 `.dark` 的语义颜色变量，保留既定的暖米纸/暖炭墨配色，并定义站点自有的手作涂鸦色变量（`--doodle-*` 与 `--paper-shadow`）；同时通过 [font-fallbacks.css](../app/assets/font-fallbacks.css) 声明度量校准后的本地回退字体（`Bricolage Grotesque Fallback`、`Literata Fallback`、`LXGW WenKai Fallback`）以减轻字体切换时的 FOUT/CLS；圆角（`--radius-*`）、间距、阴影（`--shadow-card` / `--shadow-panel`）、动效与阅读排版令牌（含 `--reading-code-font-size`、`scrollbar-thin`）直接沿用主题包 0.7.0。颜色直接使用主题语义变量，如 `--surface-canvas`、`--text-primary`、`--text-secondary`、`--text-muted` 和 `--focus-ring-color`。字体使用 `font-display`、`font-sans`、`font-mono` 等角色，字体文件交给 Vite 构建输出。不手动复制主题或完整字体文件，不引入 `--ayingott-*` 兼容变量。
+`@ayingott/theme` 0.8.0 将所有运行时语义变量声明在 `@layer theme` 中，并将内置拉丁字体统一为 `Source Sans 3`（用于 `--font-display`、`--font-sans`、`--font-reading`）与 `Paper Mono`（用于 `--font-mono`），中文继续由 `"LXGW WenKai Opt-In"` 提供。站点通过 [site-palette.css](../app/assets/site-palette.css) 在 `@layer base` 内成对重设 `:root` 与 `.dark` 的语义颜色变量，保留既定的暖米纸/暖炭墨配色，并定义站点自有的手作涂鸦色变量（`--doodle-*` 与 `--paper-shadow`）；同时通过 [font-fallbacks.css](../app/assets/font-fallbacks.css) 声明度量校准后的本地回退字体（`Source Sans 3 Fallback`、`Paper Mono Fallback`、`LXGW WenKai Fallback`）以减轻字体切换时的 FOUT/CLS；圆角（`--radius-*`）、间距、阴影（`--shadow-card` / `--shadow-panel`）、动效与阅读排版令牌（含 `--reading-code-font-size`、`scrollbar-thin`）直接沿用主题包 0.8.0。颜色直接使用主题语义变量，如 `--surface-canvas`、`--text-primary`、`--text-secondary`、`--text-muted` 和 `--focus-ring-color`。字体使用 `font-display`、`font-sans`、`font-mono` 等角色，字体文件交给 Vite 构建输出。不手动复制主题或完整字体文件，不引入 `--ayingott-*` 兼容变量。
 
 非导航内容入口的三色笔划由 [profile.ts](../app/utils/profile.ts) 中的 `contentLinkColor` 按稳定内容键以 FNV-1a 分配，返回 CSS 色槽变量，SSR 和客户端共用；列表顺序不参与计算。[site-palette.css](../app/assets/site-palette.css) 定义色槽的明暗取值，珊瑚橙复用 `--doodle-orange`。PostList、ProjectList 与作品页收尾的彩色波浪线及首页 HomeLinks 的彩色圆环负责鼠标悬停反馈，始终持有入口配色且不改变文字层级；键盘焦点由 [DoodleFocusRing.vue](../app/components/doodle/DoodleFocusRing.vue) 按元素实际尺寸绘制 `--text-primary` 手绘扁圆（正文跨行内嵌链接由 [article-content.css](../app/assets/article-content.css) 以纯 CSS 跨行暖黄荧光笔底衬与墨色底线承接），与悬停装饰分层解耦；SiteBackLink 的可选 decorated 样式只为 404 增加彩色波浪线，文字与箭头保持中性。线形、色板与状态规则由 [设计方向](specs/design.md#内容入口配色) 维护；导航使用独立的原 `underline` 和状态规则。
 
-生产构建通过 Nuxt 自动加载的 [字体子集模块](../modules/theme-font-subsets.ts)，为主题包中的 LXGW WenKai 400、500 字重生成两组 WOFF2 子集，`unicode-range` 互不重叠（`@font-face` 使用与主题包 0.7.0 一致的 `"LXGW WenKai Opt-In"` 别名）：
+生产构建通过 Nuxt 自动加载的 [字体子集模块](../modules/theme-font-subsets.ts)，为主题包中的 LXGW WenKai 400、500 字重生成两组 WOFF2 子集，`unicode-range` 互不重叠（`@font-face` 使用与主题包 0.8.0 一致的 `"LXGW WenKai Opt-In"` 别名）：
 
 - 站点子集：从 `app/` 中的 Vue、TypeScript 和 JSON 源码提取汉字与中文标点，作为全局样式加载。源码中的注释也会被收录，不需要额外维护字表。
 - 内容子集：从 `content/posts/*/index.md` 提取，减去站点子集已有的字，只由文章页、列表页与标签页引入。收录范围与预算见 [文章发布](specs/articles.md#字体)。
@@ -162,4 +162,4 @@ GitHub 品牌标识使用 [Primer Octicons 的 mark-github](https://github.com/p
 | [social-card.svg](../app/assets/identity/social-card.svg) | 站点分享卡片的矢量源文件                      |
 | [og-image.png](../public/og-image.png)                    | 1200 × 630px 的站点分享图片，首页使用         |
 
-Favicon 使用 Oleo Script 的字形轮廓，站点分享卡片使用 `@ayingott/theme` 中的 Bricolage Grotesque 与 LXGW WenKai 字形轮廓；配色与站点配色覆写层 [site-palette.css](../app/assets/site-palette.css) 保持一致。SVG 和 PNG 均可独立显示，无需额外字体请求。SVG 是素材维护来源，修改后按表中尺寸重新导出 PNG；主题字体或站点配色更新时需同步检查这组静态素材。导出工具临时使用，不新增应用依赖或构建脚本。
+Favicon 使用 Oleo Script 的字形轮廓，站点分享卡片使用 `@ayingott/theme` 中的 Source Sans 3 与 LXGW WenKai 字形轮廓；配色与站点配色覆写层 [site-palette.css](../app/assets/site-palette.css) 保持一致。SVG 和 PNG 均可独立显示，无需额外字体请求。SVG 是素材维护来源，修改后按表中尺寸重新导出 PNG；主题字体或站点配色更新时需同步检查这组静态素材。导出工具临时使用，不新增应用依赖或构建脚本。

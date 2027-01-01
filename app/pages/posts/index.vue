@@ -12,6 +12,7 @@ const { data: posts } = await useAsyncData("posts", () =>
   queryCollection("posts")
     .select("path", "title", "date", "tags", "ai")
     .order("date", "DESC")
+    .order("path", "ASC")
     .all(),
 )
 

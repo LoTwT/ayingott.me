@@ -60,6 +60,7 @@ export default defineEventHandler(async (event) => {
   const posts = await queryCollection(event, "posts")
     .select("path", "title", "description", "date")
     .order("date", "DESC")
+    .order("path", "ASC")
     .all()
 
   const items = posts
