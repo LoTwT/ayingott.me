@@ -136,7 +136,7 @@ const { trackCardPointer, resetCardPointer } = useTapedCardMotion()
               class="flex items-baseline gap-3"
             >
               <dt class="shrink-0">{{ fact.label }}</dt>
-              <dd class="min-w-0">{{ fact.value }}</dd>
+              <dd class="min-w-0 [overflow-wrap:anywhere]">{{ fact.value }}</dd>
             </div>
           </dl>
           <ul

@@ -35,8 +35,8 @@
 ## 后续维护入口
 
 - 修改正式清单与顺序：编辑 [projects.ts](../../app/data/projects.ts)；可选字段省略即不展示，不向列表组件写入项目特例。
-- 修改预览：配置 `preview` 的image或component分支，支持带alt的图片或带可访问说明的Vue组件；省略 `preview` 时由 [ProjectPreview.vue](../../app/components/projects/ProjectPreview.vue)显示项目字标，统一纸框/比例由 [ProjectList.vue](../../app/components/projects/ProjectList.vue)维护。Nicole 通过专属组件展示明暗两张静态画稿，主题适配约定见[作品页规格](../specs/projects.md#每个项目可定制的预览区)，画稿与提示词见 [制作记录](../../assets/source/nicole-cover/prompt.txt)；早期仙灵动图见 [Nicole 留档](../../assets/archive/nicole/README.md)。
-- 页面介绍/SEO/分享图文本只改 [projects-page.ts](../../app/utils/projects-page.ts)，构建由 [projects-page.ts模块](../../modules/projects-page.ts)复用分享卡片管线。用途词组渲染见 [ProjectDescriptionText.vue](../../app/components/projects/ProjectDescriptionText.vue)，线条分色见 [content-link-color.ts](../../app/utils/content-link-color.ts)。
+- 修改预览：配置 `preview` 的 `image`、`themed-image` 或 `component` 分支，支持单图、明暗双图或带可访问说明的 Vue 组件；统一纸框、比例、预览分支与省略 `preview` 时的项目字标均由 [ProjectList.vue](../../app/components/projects/ProjectList.vue) 维护。Nicole 通过 `themed-image` 分支展示明暗两张静态画稿，主题适配约定见[作品页规格](../specs/projects.md#每个项目可定制的预览区)，画稿与提示词见 [制作记录](../../assets/source/nicole-cover/prompt.txt)；早期仙灵动图见 [Nicole 留档](../../assets/archive/nicole/README.md)。
+- 页面介绍、SEO、分享图文本与线条分色均维护在 [profile.ts](../../app/utils/profile.ts)，构建由 [content-posts.ts](../../modules/content-posts.ts) 统一加入预渲染并复用分享卡片管线。用途词组渲染见 [ProjectList.vue](../../app/components/projects/ProjectList.vue)。
 - 修改后按[开发约定](../development.md#检查)执行必要检查，并在实际构建预览检查受影响行为。既有结论不能替代以后产品改动的验证。
 
 代码、最终规格与本交接统一保存在主目录的 `feat/works-page` 分支，作为普通仓库文件维护；删除本地设计工具及其临时资料不影响这些文件。用户已授权本地提交，此交付不包括远程推送、PR、合并或部署，后续Git操作仍按当次授权执行。临时原型、截图、录屏与大矩阵脚本不纳入产品提交。

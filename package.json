@@ -17,7 +17,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "dependencies": {
-    "@ayingott/theme": "0.7.0",
+    "@ayingott/theme": "0.8.0",
     "@lucide/vue": "1.54.0",
     "@nuxt/content": "3.17.1",
     "@setomi/vue": "0.0.6",

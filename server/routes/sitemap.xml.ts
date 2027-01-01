@@ -6,6 +6,7 @@ export default defineEventHandler(async (event) => {
   const posts = await queryCollection(event, "posts")
     .select("path", "date", "updated", "tags")
     .order("date", "DESC")
+    .order("path", "ASC")
     .all()
   const tags = [...new Set(posts.flatMap((post) => post.tags ?? []))].toSorted()
 

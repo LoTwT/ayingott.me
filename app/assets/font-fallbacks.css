@@ -1,24 +1,42 @@
 /* Metric-calibrated local fallback faces to minimize FOUT/CLS during web font swap. */
 @font-face {
-  font-family: "Bricolage Grotesque Fallback";
-  src: local("Arial"), local("Helvetica Neue");
+  font-family: "Source Sans 3 Fallback";
+  src:
+    local("Arial"), local("Liberation Sans"), local("DejaVu Sans"),
+    local("Segoe UI");
   font-style: normal;
-  font-weight: 200 800;
-  size-adjust: 103.23%;
-  ascent-override: 90.09%;
-  descent-override: 26.16%;
+  font-weight: 200 550;
+  size-adjust: 94.25%;
+  ascent-override: 108.65%;
+  descent-override: 42.44%;
   line-gap-override: 0%;
   unicode-range: U+0000-02FF, U+1D00-22FF;
 }
 
 @font-face {
-  font-family: "Literata Fallback";
-  src: local("Georgia"), local("Times New Roman");
+  font-family: "Source Sans 3 Fallback";
+  src:
+    local("Arial Bold"), local("Liberation Sans Bold"),
+    local("DejaVu Sans Bold"), local("Segoe UI Bold"), local("Arial");
   font-style: normal;
-  font-weight: 200 900;
-  size-adjust: 105.49%;
-  ascent-override: 111.57%;
-  descent-override: 29.2%;
+  font-weight: 551 900;
+  size-adjust: 88.5%;
+  ascent-override: 115.71%;
+  descent-override: 45.2%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-02FF, U+1D00-22FF;
+}
+
+@font-face {
+  font-family: "Paper Mono Fallback";
+  src:
+    local("Menlo"), local("DejaVu Sans Mono"), local("Liberation Mono"),
+    local("Courier New"), local("Consolas");
+  font-style: normal;
+  font-weight: 100 800;
+  size-adjust: 100.65%;
+  ascent-override: 95.38%;
+  descent-override: 23.85%;
   line-gap-override: 0%;
   unicode-range: U+0000-02FF, U+1D00-22FF;
 }
@@ -63,18 +81,17 @@
 @layer base {
   :root {
     --font-cjk: "LXGW WenKai Opt-In", "LXGW WenKai Fallback";
+    --font-latin: "Source Sans 3", "Source Sans 3 Fallback";
     --font-sans-fallback:
       system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB",
       "Microsoft YaHei", sans-serif;
     --font-display:
-      "Bricolage Grotesque", "Bricolage Grotesque Fallback", var(--font-cjk),
-      var(--font-sans-fallback);
-    --font-sans: var(--font-cjk), var(--font-sans-fallback);
+      var(--font-latin), var(--font-cjk), var(--font-sans-fallback);
+    --font-sans: var(--font-latin), var(--font-cjk), var(--font-sans-fallback);
     --font-reading:
-      "Literata", "Literata Fallback", var(--font-cjk), Georgia, "Songti SC",
-      "Noto Serif CJK SC", serif;
+      var(--font-latin), var(--font-cjk), var(--font-sans-fallback);
     --font-mono:
-      "Space Mono", var(--font-cjk), ui-monospace, SFMono-Regular,
-      "Cascadia Mono", Consolas, monospace;
+      "Paper Mono", "Paper Mono Fallback", var(--font-cjk), ui-monospace,
+      SFMono-Regular, "Cascadia Mono", Consolas, monospace;
   }
 }
